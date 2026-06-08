@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PixlForge Pulse — AI Client Reporting Portal</title>
+<meta name="description" content="PixlForge Pulse — an autonomous AI agent that turns raw marketing data into branded, client-ready reports. Built on n8n + Claude." />
+
+<!-- ============================ CDN LIBRARIES ============================ -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+
+<script>
+  // Tailwind theme — cyber-agency dark palette
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ["Inter", "system-ui", "sans-serif"],
+          display: ["Sora", "Inter", "sans-serif"],
+          mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+        },
+        colors: {
+          obsidian: { 950: "#05070D", 900: "#080B14", 850: "#0B0F1B", 800: "#0F1422", 700: "#151B2D", 600: "#1C2438" },
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  /* ===================== BRAND / THEME VARIABLES ===================== */
+  :root{
+    --accent:#5B8CFF;          /* neon blue   */
+    --accent2:#A855F7;         /* neon purple */
+    --accent-soft:rgba(91,140,255,.14);
+    --ring:rgba(91,140,255,.45);
+  }
+  html,body{background:#05070D;}
+  body{font-family:'Inter',sans-serif;color:#E7ECF6;-webkit-font-smoothing:antialiased;}
+  *{scrollbar-width:thin;scrollbar-color:#2a3450 transparent;}
+  *::-webkit-scrollbar{width:9px;height:9px;}
+  *::-webkit-scrollbar-thumb{background:#222c45;border-radius:9px;border:2px solid #05070D;}
+  *::-webkit-scrollbar-thumb:hover{background:#2f3c5e;}
+
+  /* Ambient background glow */
+  .bg-aurora{
+    background:
+      radial-gradient(60rem 60rem at 12% -8%, rgba(91,140,255,.16), transparent 60%),
+      radial-gradient(50rem 50rem at 100% 0%, rgba(168,85,247,.14), transparent 55%),
+      radial-gradient(40rem 40rem at 50% 120%, rgba(34,211,238,.08), transparent 60%);
+  }
+  .grid-overlay{
+    background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size:46px 46px;
+  }
+
+  /* Gradient text + accent helpers */
+  .text-grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .accent{color:var(--accent);}
+  .bg-accent{background:var(--accent);}
+  .grad-bar{background:linear-gradient(100deg,var(--accent),var(--accent2));}
+
+  /* Glass card */
+  .glass{
+    background:linear-gradient(180deg,rgba(21,27,45,.72),rgba(11,15,27,.72));
+    border:1px solid rgba(255,255,255,.07);
+    backdrop-filter:blur(14px);
+    box-shadow:0 18px 50px -22px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .glass-hover{transition:.25s cubic-bezier(.4,0,.2,1);}
+  .glass-hover:hover{border-color:var(--ring);transform:translateY(-3px);box-shadow:0 26px 60px -24px rgba(0,0,0,.9),0 0 0 1px var(--ring);}
+
+  /* Gradient border ring */
+  .ring-grad{position:relative;}
+  .ring-grad::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:linear-gradient(120deg,var(--accent),var(--accent2),transparent 70%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+  }
+
+  /* Buttons */
+  .btn-primary{background:linear-gradient(100deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 10px 30px -10px var(--ring);transition:.2s;}
+  .btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 16px 40px -12px var(--ring);}
+  .btn-ghost{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);transition:.2s;}
+  .btn-ghost:hover{background:rgba(255,255,255,.08);border-color:var(--ring);}
+
+  /* Nav item */
+  .nav-item{position:relative;transition:.2s;}
+  .nav-item.active{background:var(--accent-soft);color:#fff;}
+  .nav-item.active::before{content:"";position:absolute;left:-12px;top:50%;transform:translateY(-50%);height:60%;width:3px;border-radius:9px;background:linear-gradient(var(--accent),var(--accent2));}
+  .nav-item:not(.active):hover{background:rgba(255,255,255,.04);}
+
+  /* Status dot pulse */
+  .pulse-dot{position:relative;}
+  .pulse-dot::after{content:"";position:absolute;inset:-4px;border-radius:9999px;background:#22c55e;opacity:.45;animation:pulse 1.8s ease-out infinite;}
+  @keyframes pulse{0%{transform:scale(.7);opacity:.6}70%{transform:scale(1.8);opacity:0}100%{opacity:0}}
+
+  /* Fade-in for view switches */
+  .view{display:none;animation:fade .45s cubic-bezier(.2,.7,.2,1);}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* Log terminal */
+  .term{font-family:'JetBrains Mono',monospace;}
+  .term-line{opacity:0;animation:termIn .35s forwards;}
+  @keyframes termIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+  .blink{animation:blink 1.1s steps(2,start) infinite;}
+  @keyframes blink{to{visibility:hidden}}
+
+  /* Pipeline node states */
+  .pnode{transition:.3s;}
+  .pnode.done{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.07);}
+  .pnode.run{border-color:var(--ring);background:var(--accent-soft);box-shadow:0 0 0 4px var(--accent-soft);}
+  .pnode.run .pnode-ic{animation:spin 1.1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Count-up tabular nums */
+  .nums{font-variant-numeric:tabular-nums;}
+
+  /* Toggle switch */
+  .switch{width:42px;height:24px;border-radius:999px;background:#2a3450;position:relative;transition:.25s;cursor:pointer;flex:none;}
+  .switch.on{background:var(--accent);}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s;}
+  .switch.on::after{transform:translateX(18px);}
+
+  .scrollbar-none::-webkit-scrollbar{display:none;}
+  .scrollbar-none{-ms-overflow-style:none;scrollbar-width:none;}
+
+  /* ====== PRINT (Download PDF Report) ====== */
+  @media print{
+    @page{margin:14mm;}
+    body{background:#fff!important;color:#0b0f1b!important;}
+    #sidebar,#topbar,#mobile-bar,#help-fab,.no-print{display:none!important;}
+    #main{margin:0!important;padding:0!important;}
+    .view{display:none!important;}
+    #view-report{display:block!important;animation:none!important;}
+    .glass{background:#fff!important;border:1px solid #e5e9f2!important;box-shadow:none!important;backdrop-filter:none!important;color:#0b0f1b!important;}
+    .text-grad{-webkit-text-fill-color:#5B8CFF;}
+    .print-text-dark, .print-text-dark *{color:#0b0f1b!important;}
+  }
+</style>
+</head>
+
+<body class="bg-aurora min-h-screen overflow-x-hidden">
+<div class="grid-overlay fixed inset-0 pointer-events-none opacity-60"></div>
+
+<!-- ===================== MOBILE TOP BAR ===================== -->
+<div id="mobile-bar" class="lg:hidden fixed top-0 inset-x-0 z-40 flex items-center justify-between px-4 h-16 glass border-b border-white/10">
+  <div class="flex items-center gap-2.5">
+    <div class="h-9 w-9 rounded-xl grad-bar grid place-items-center font-display font-extrabold text-white text-lg shadow-lg">P</div>
+    <div class="leading-tight">
+      <div class="font-display font-bold text-[15px]"><span data-brand-name>PixlForge</span> <span class="text-grad" data-brand-product>Pulse</span></div>
+    </div>
+  </div>
+  <button onclick="toggleSidebar()" class="h-10 w-10 grid place-items-center rounded-lg btn-ghost"><i data-lucide="menu" class="w-5 h-5"></i></button>
+</div>
+
+<!-- ===================== SIDEBAR ===================== -->
+<aside id="sidebar" class="fixed z-50 inset-y-0 left-0 w-[270px] glass border-r border-white/10 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-300">
+  <!-- Brand -->
+  <div class="px-5 pt-6 pb-5 flex items-center gap-3">
+    <div class="h-11 w-11 rounded-2xl grad-bar grid place-items-center font-display font-extrabold text-white text-2xl shadow-lg relative">
+      P<span class="absolute -inset-1 rounded-2xl blur-md opacity-50 grad-bar -z-10"></span>
+    </div>
+    <div class="leading-tight">
+      <div class="font-display font-extrabold text-[19px] tracking-tight"><span data-brand-name>PixlForge</span> <span class="text-grad" data-brand-product>Pulse</span></div>
+      <div class="text-[11px] text-slate-500 font-medium" data-brand-tagline>AI Client Reporting</div>
+    </div>
+    <button onclick="toggleSidebar()" class="lg:hidden ml-auto h-8 w-8 grid place-items-center rounded-lg btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+  </div>
+
+  <!-- Agent status -->
+  <div class="mx-4 mb-4 px-3.5 py-3 rounded-xl glass ring-grad flex items-center gap-3">
+    <span class="pulse-dot h-2.5 w-2.5 rounded-full bg-green-500"></span>
+    <div class="leading-tight">
+      <div class="text-[12.5px] font-semibold">AI Agent · <span class="text-green-400">Live</span></div>
+      <div class="text-[10.5px] text-slate-500">n8n + Claude · next run 8:00 AM</div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="px-3 space-y-1 flex-1 overflow-y-auto scrollbar-none">
+    <p class="px-3 pt-2 pb-1.5 text-[10.5px] font-semibold tracking-widest text-slate-600 uppercase">Workspace</p>
+    <button onclick="go('overview')"  data-nav="overview"  class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-300"><i data-lucide="layout-dashboard" class="w-[18px] h-[18px]"></i> Command Center</button>
+    <button onclick="go('onboard')"   data-nav="onboard"   class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-300"><i data-lucide="user-plus" class="w-[18px] h-[18px]"></i> Client Onboarding</button>
+    <button onclick="go('report')"    data-nav="report"    class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-300"><i data-lucide="file-bar-chart-2" class="w-[18px] h-[18px]"></i> Live AI Report</button>
+    <button onclick="go('monitor')"   data-nav="monitor"   class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-300"><i data-lucide="activity" class="w-[18px] h-[18px]"></i> Automation Monitor</button>
+    <p class="px-3 pt-4 pb-1.5 text-[10.5px] font-semibold tracking-widest text-slate-600 uppercase">Studio</p>
+    <button onclick="go('whitelabel')" data-nav="whitelabel" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-300"><i data-lucide="palette" class="w-[18px] h-[18px]"></i> White-Label <span class="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded grad-bar text-white">LIVE</span></button>
+  </nav>
+
+  <!-- Help & Support -->
+  <div class="p-3.5">
+    <div class="rounded-2xl p-4 glass ring-grad">
+      <div class="flex items-center gap-2 mb-1.5"><i data-lucide="life-buoy" class="w-4 h-4 accent"></i><span class="text-[13px] font-semibold">Help &amp; Support</span></div>
+      <p class="text-[11.5px] text-slate-400 leading-relaxed mb-3">Questions about your reports or automations? We reply within 24h.</p>
+      <a data-support-link href="#" class="btn-primary w-full inline-flex items-center justify-center gap-2 text-[12.5px] font-semibold py-2 rounded-lg"><i data-lucide="mail" class="w-3.5 h-3.5"></i> Contact Support</a>
+      <div class="text-center text-[10.5px] text-slate-500 mt-2.5" data-support-email>pixlforge.studio03@gmail.com</div>
+    </div>
+  </div>
+</aside>
+
+<!-- backdrop for mobile -->
+<div id="backdrop" onclick="toggleSidebar()" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm hidden lg:hidden"></div>
+
+<!-- ===================== MAIN ===================== -->
+<main id="main" class="lg:ml-[270px] min-h-screen px-4 sm:px-6 lg:px-9 pt-20 lg:pt-7 pb-14 relative">
+
+  <!-- TOP BAR -->
+  <header id="topbar" class="flex flex-wrap items-center gap-3 mb-7">
+    <div class="min-w-0">
+      <h1 id="page-title" class="font-display font-extrabold text-2xl sm:text-[27px] tracking-tight">Command Center</h1>
+      <p id="page-sub" class="text-slate-500 text-[13px] mt-0.5">Real-time view of your AI reporting engine.</p>
+    </div>
+    <div class="flex items-center gap-2.5 ml-auto">
+      <!-- client switcher -->
+      <div class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl glass">
+        <i data-lucide="briefcase" class="w-4 h-4 text-slate-400"></i>
+        <select id="client-switch" onchange="onClientSwitch(this.value)" class="bg-transparent text-[13px] font-medium outline-none cursor-pointer pr-1">
+          <option>Northwind Apparel</option>
+          <option>Lumen Skincare</option>
+          <option>Atlas Home Goods</option>
+        </select>
+      </div>
+      <button onclick="openWebhook()" class="btn-ghost h-10 px-3.5 rounded-xl flex items-center gap-2 text-[13px] font-medium"><i data-lucide="webhook" class="w-4 h-4 accent"></i><span class="hidden sm:inline">Load Webhook</span></button>
+      <button onclick="go('report')" class="btn-primary h-10 px-4 rounded-xl flex items-center gap-2 text-[13px] font-semibold"><i data-lucide="sparkles" class="w-4 h-4"></i><span class="hidden sm:inline">View Report</span></button>
+    </div>
+  </header>
+
+  <!-- ============================================================= -->
+  <!-- VIEW: COMMAND CENTER (OVERVIEW)                                -->
+  <!-- ============================================================= -->
+  <section id="view-overview" class="view active">
+    <!-- KPI row -->
+    <div id="kpi-row" class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-5"></div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-5">
+      <!-- Traffic chart -->
+      <div class="xl:col-span-2 glass glass-hover rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-display font-bold text-[15px]">Traffic & Engagement</h3>
+            <p class="text-[12px] text-slate-500">Organic vs paid sessions · last 8 weeks</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-green-500/10 text-green-400 border border-green-500/20">▲ 22% organic</span>
+        </div>
+        <div class="h-[260px]"><canvas id="chart-traffic"></canvas></div>
+      </div>
+      <!-- Sources doughnut -->
+      <div class="glass glass-hover rounded-2xl p-5">
+        <h3 class="font-display font-bold text-[15px] mb-1">Traffic Sources</h3>
+        <p class="text-[12px] text-slate-500 mb-3">Where this period's visitors came from</p>
+        <div class="h-[235px]"><canvas id="chart-sources"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <!-- Channel ROAS -->
+      <div class="xl:col-span-2 glass glass-hover rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-display font-bold text-[15px]">Spend vs Revenue by Channel</h3>
+            <p class="text-[12px] text-slate-500">Return on ad spend across paid channels</p>
+          </div>
+        </div>
+        <div class="h-[250px]"><canvas id="chart-channels"></canvas></div>
+      </div>
+      <!-- Live activity -->
+      <div class="glass glass-hover rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-bold text-[15px]">Agent Activity</h3>
+          <span class="text-[11px] flex items-center gap-1.5 text-green-400"><span class="pulse-dot h-2 w-2 rounded-full bg-green-500"></span>live</span>
+        </div>
+        <div id="mini-feed" class="space-y-3 text-[12.5px] flex-1 overflow-y-auto scrollbar-none max-h-[250px]"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- VIEW: CLIENT ONBOARDING                                        -->
+  <!-- ============================================================= -->
+  <section id="view-onboard" class="view">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <!-- Form -->
+      <div class="xl:col-span-2 space-y-5">
+        <!-- Business details -->
+        <div class="glass rounded-2xl p-6">
+          <div class="flex items-center gap-2.5 mb-5"><div class="h-8 w-8 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="building-2" class="w-4 h-4 accent"></i></div><h3 class="font-display font-bold text-[16px]">Business Details</h3></div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div><label class="lbl">Business name</label><input id="f-biz" class="inp" placeholder="Northwind Apparel" value="Northwind Apparel"></div>
+            <div><label class="lbl">Website</label><input id="f-web" class="inp" placeholder="https://northwind.com" value="https://northwind.com"></div>
+            <div><label class="lbl">Industry</label>
+              <select id="f-ind" class="inp"><option>E-commerce / Retail</option><option>SaaS / Tech</option><option>Local Services</option><option>Agency / B2B</option><option>Health & Wellness</option></select>
+            </div>
+            <div><label class="lbl">Primary contact email</label><input id="f-mail" class="inp" placeholder="founder@northwind.com" value="founder@northwind.com"></div>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="glass rounded-2xl p-6">
+          <div class="flex items-center gap-2.5 mb-2"><div class="h-8 w-8 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="target" class="w-4 h-4 accent"></i></div><h3 class="font-display font-bold text-[16px]">Target KPIs</h3></div>
+          <p class="text-[12.5px] text-slate-500 mb-4">Pick the metrics your AI agent should track and optimize for.</p>
+          <div id="kpi-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Data sources -->
+        <div class="glass rounded-2xl p-6">
+          <div class="flex items-center gap-2.5 mb-2"><div class="h-8 w-8 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="plug-zap" class="w-4 h-4 accent"></i></div><h3 class="font-display font-bold text-[16px]">Connect Data Sources</h3></div>
+          <p class="text-[12.5px] text-slate-500 mb-4">Securely link the platforms your agent pulls data from (OAuth — demo).</p>
+          <div id="sources-grid" class="grid sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- API config -->
+        <div class="glass rounded-2xl p-6 ring-grad">
+          <button onclick="toggleApi()" class="w-full flex items-center gap-2.5">
+            <div class="h-8 w-8 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="key-round" class="w-4 h-4 accent"></i></div>
+            <h3 class="font-display font-bold text-[16px]">API Configuration</h3>
+            <span class="ml-auto text-[11px] text-slate-500 flex items-center gap-1.5">Advanced <i id="api-caret" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i></span>
+          </button>
+          <div id="api-body" class="hidden mt-5 space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div><label class="lbl">OpenAI API key</label><input class="inp font-mono text-[12px]" type="password" placeholder="sk-••••••••••••••••"></div>
+              <div><label class="lbl">Anthropic (Claude) API key</label><input class="inp font-mono text-[12px]" type="password" placeholder="sk-ant-••••••••••••"></div>
+            </div>
+            <div><label class="lbl">Custom n8n webhook URL</label><input class="inp font-mono text-[12px]" placeholder="https://your-n8n.app/webhook/pulse-report" value="https://pixlforge.app.n8n.cloud/webhook/pulse-report"></div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div><label class="lbl">Report frequency</label><select class="inp"><option>Weekly · Monday 8:00 AM</option><option>Bi-weekly</option><option>Monthly</option><option>On-demand</option></select></div>
+              <div><label class="lbl">Reasoning model</label><select class="inp"><option>Claude Sonnet 4</option><option>Claude Opus 4</option><option>GPT-4o</option></select></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary rail -->
+      <div class="space-y-5">
+        <div class="glass rounded-2xl p-6 sticky top-7">
+          <h3 class="font-display font-bold text-[16px] mb-1">Provisioning Summary</h3>
+          <p class="text-[12px] text-slate-500 mb-5">What your agent will set up on submit.</p>
+          <ul class="space-y-3.5 text-[13px]">
+            <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 text-green-400 mt-0.5"></i><span>Client profile + branded report template</span></li>
+            <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 text-green-400 mt-0.5"></i><span>n8n workflow cloned & scheduled</span></li>
+            <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 text-green-400 mt-0.5"></i><span>Claude system prompt tuned to KPIs</span></li>
+            <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-4 h-4 text-green-400 mt-0.5"></i><span>Welcome email + stakeholder list</span></li>
+          </ul>
+          <div class="my-5 h-px bg-white/10"></div>
+          <div class="flex items-center justify-between text-[13px] mb-1"><span class="text-slate-400">Est. setup time</span><span class="font-semibold">~3 minutes</span></div>
+          <div class="flex items-center justify-between text-[13px] mb-5"><span class="text-slate-400">First report</span><span class="font-semibold">Next Monday</span></div>
+          <button onclick="submitOnboard()" class="btn-primary w-full py-3 rounded-xl font-semibold text-[14px] flex items-center justify-center gap-2"><i data-lucide="rocket" class="w-4 h-4"></i> Provision AI Agent</button>
+          <p class="text-center text-[11px] text-slate-500 mt-3">No card required · cancel anytime</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- VIEW: LIVE AI REPORT                                           -->
+  <!-- ============================================================= -->
+  <section id="view-report" class="view">
+    <!-- Report header -->
+    <div class="glass rounded-2xl p-6 mb-5 ring-grad relative overflow-hidden">
+      <div class="absolute -right-10 -top-10 h-44 w-44 rounded-full grad-bar opacity-20 blur-3xl"></div>
+      <div class="flex flex-wrap items-start gap-4 relative">
+        <div class="h-12 w-12 rounded-2xl grad-bar grid place-items-center text-white font-display font-extrabold text-2xl shadow-lg">P</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight" id="rep-client">Northwind Apparel</h2>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-accent/10 accent border border-[color:var(--ring)]">Performance Report</span>
+          </div>
+          <p class="text-slate-500 text-[13px] mt-0.5" id="rep-period">Week of Jun 2 – Jun 8, 2026 · generated by AI agent</p>
+        </div>
+        <div class="ml-auto flex items-center gap-2 no-print">
+          <button onclick="emailModal(true)" class="btn-ghost h-10 px-4 rounded-xl flex items-center gap-2 text-[13px] font-medium"><i data-lucide="send" class="w-4 h-4 accent"></i><span class="hidden sm:inline">Email Stakeholders</span></button>
+          <button onclick="downloadPDF()" class="btn-primary h-10 px-4 rounded-xl flex items-center gap-2 text-[13px] font-semibold"><i data-lucide="download" class="w-4 h-4"></i> Download PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Executive summary -->
+    <div class="glass rounded-2xl p-6 mb-5">
+      <div class="flex items-center gap-2.5 mb-3">
+        <div class="h-8 w-8 rounded-lg grad-bar grid place-items-center"><i data-lucide="sparkles" class="w-4 h-4 text-white"></i></div>
+        <h3 class="font-display font-bold text-[16px]">Executive Summary</h3>
+        <span class="ml-auto text-[10.5px] font-medium text-slate-500 flex items-center gap-1.5 no-print"><i data-lucide="bot" class="w-3.5 h-3.5"></i> Written by Claude Sonnet 4</span>
+      </div>
+      <p id="rep-summary" class="text-[14.5px] leading-relaxed text-slate-300 print-text-dark"></p>
+    </div>
+
+    <!-- Report KPI grid -->
+    <div id="rep-kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 mb-5"></div>
+
+    <!-- Report charts -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-5">
+      <div class="glass rounded-2xl p-5">
+        <h3 class="font-display font-bold text-[15px] mb-3">Sessions Trend</h3>
+        <div class="h-[240px]"><canvas id="rep-chart-traffic"></canvas></div>
+      </div>
+      <div class="glass rounded-2xl p-5">
+        <h3 class="font-display font-bold text-[15px] mb-3">Revenue by Channel</h3>
+        <div class="h-[240px]"><canvas id="rep-chart-channels"></canvas></div>
+      </div>
+    </div>
+
+    <!-- AI Insights & Action plan -->
+    <div class="glass rounded-2xl p-6">
+      <div class="flex items-center gap-2.5 mb-1">
+        <div class="h-8 w-8 rounded-lg grad-bar grid place-items-center"><i data-lucide="lightbulb" class="w-4 h-4 text-white"></i></div>
+        <h3 class="font-display font-bold text-[16px]">AI Insights &amp; Action Plan</h3>
+      </div>
+      <p class="text-[12.5px] text-slate-500 mb-5 ml-11">Prioritized recommendations your agent generated from this week's data.</p>
+      <div id="rep-insights" class="space-y-3.5"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- VIEW: AUTOMATION MONITOR                                       -->
+  <!-- ============================================================= -->
+  <section id="view-monitor" class="view">
+    <!-- pipeline -->
+    <div class="glass rounded-2xl p-6 mb-5">
+      <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+        <div>
+          <h3 class="font-display font-bold text-[16px]">n8n Workflow Pipeline</h3>
+          <p class="text-[12.5px] text-slate-500">PixlForge Pulse — Weekly AI Client Report</p>
+        </div>
+        <button onclick="runPipeline()" id="run-btn" class="btn-primary h-10 px-4 rounded-xl flex items-center gap-2 text-[13px] font-semibold"><i data-lucide="play" class="w-4 h-4"></i> Run Now</button>
+      </div>
+      <div id="pipeline" class="flex items-stretch gap-2 overflow-x-auto pb-2 scrollbar-none"></div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <!-- terminal -->
+      <div class="xl:col-span-2 glass rounded-2xl overflow-hidden">
+        <div class="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/[.02]">
+          <span class="h-3 w-3 rounded-full bg-red-400/80"></span><span class="h-3 w-3 rounded-full bg-yellow-400/80"></span><span class="h-3 w-3 rounded-full bg-green-400/80"></span>
+          <span class="ml-2 text-[12px] text-slate-400 font-mono">pulse-agent — execution log</span>
+          <span class="ml-auto text-[11px] flex items-center gap-1.5 text-green-400"><span class="pulse-dot h-2 w-2 rounded-full bg-green-500"></span>streaming</span>
+        </div>
+        <div id="terminal" class="term text-[12.5px] leading-relaxed p-4 h-[360px] overflow-y-auto bg-[#06090F]"></div>
+      </div>
+      <!-- run stats -->
+      <div class="space-y-4">
+        <div class="glass rounded-2xl p-5">
+          <h3 class="font-display font-bold text-[15px] mb-4">This Run</h3>
+          <div id="run-stats" class="space-y-3.5 text-[13px]"></div>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <h3 class="font-display font-bold text-[15px] mb-3">Recent Executions</h3>
+          <div id="run-history" class="space-y-2.5 text-[12.5px]"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- VIEW: WHITE-LABEL STUDIO                                       -->
+  <!-- ============================================================= -->
+  <section id="view-whitelabel" class="view">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <div class="xl:col-span-1 space-y-5">
+        <div class="glass rounded-2xl p-6">
+          <div class="flex items-center gap-2.5 mb-1"><div class="h-8 w-8 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="palette" class="w-4 h-4 accent"></i></div><h3 class="font-display font-bold text-[16px]">Brand it in seconds</h3></div>
+          <p class="text-[12.5px] text-slate-500 mb-5">Re-skin the entire portal for any client — live. This is how you deliver a custom build in minutes.</p>
+
+          <label class="lbl">Brand name</label>
+          <input id="wl-name" class="inp mb-4" value="PixlForge" oninput="applyBrand()">
+          <label class="lbl">Product name</label>
+          <input id="wl-product" class="inp mb-4" value="Pulse" oninput="applyBrand()">
+          <label class="lbl">Tagline</label>
+          <input id="wl-tag" class="inp mb-4" value="AI Client Reporting" oninput="applyBrand()">
+          <label class="lbl">Support email</label>
+          <input id="wl-mail" class="inp mb-5" value="pixlforge.studio03@gmail.com" oninput="applyBrand()">
+
+          <label class="lbl">Accent palette</label>
+          <div id="swatches" class="flex flex-wrap gap-2.5 mt-1 mb-4"></div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="lbl">Accent</label><input id="wl-a1" type="color" value="#5B8CFF" class="h-11 w-full rounded-lg bg-transparent cursor-pointer" oninput="applyCustomColors()"></div>
+            <div><label class="lbl">Accent 2</label><input id="wl-a2" type="color" value="#A855F7" class="h-11 w-full rounded-lg bg-transparent cursor-pointer" oninput="applyCustomColors()"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- preview -->
+      <div class="xl:col-span-2 glass rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-5"><h3 class="font-display font-bold text-[16px]">Live Preview</h3><span class="text-[11px] text-slate-500">updates instantly ↑</span></div>
+        <div class="rounded-2xl p-6 ring-grad glass mb-5">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="h-11 w-11 rounded-2xl grad-bar grid place-items-center text-white font-display font-extrabold text-xl">P</div>
+            <div><div class="font-display font-extrabold text-lg"><span data-brand-name>PixlForge</span> <span class="text-grad" data-brand-product>Pulse</span></div><div class="text-[11px] text-slate-500" data-brand-tagline>AI Client Reporting</div></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3 mb-4">
+            <div class="rounded-xl p-3 bg-white/[.03] border border-white/5"><div class="text-[10px] text-slate-500">ROAS</div><div class="font-display font-bold text-lg accent">4.2x</div></div>
+            <div class="rounded-xl p-3 bg-white/[.03] border border-white/5"><div class="text-[10px] text-slate-500">Revenue</div><div class="font-display font-bold text-lg">$186k</div></div>
+            <div class="rounded-xl p-3 bg-white/[.03] border border-white/5"><div class="text-[10px] text-slate-500">Conv.</div><div class="font-display font-bold text-lg">3.8%</div></div>
+          </div>
+          <div class="h-2 rounded-full grad-bar mb-2"></div>
+          <div class="h-2 w-2/3 rounded-full bg-white/10"></div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button class="btn-primary px-4 py-2.5 rounded-xl text-[13px] font-semibold">Primary button</button>
+          <button class="btn-ghost px-4 py-2.5 rounded-xl text-[13px] font-medium">Secondary</button>
+          <span class="px-3 py-2.5 rounded-xl bg-accent/10 accent border border-[color:var(--ring)] text-[13px] font-semibold">Accent badge</span>
+        </div>
+        <div class="mt-6 p-4 rounded-xl bg-[#06090F] border border-white/5 font-mono text-[12px] text-slate-400">
+          <span class="text-slate-600">// exported theme</span><br>
+          <span id="theme-export">{ accent: "#5B8CFF", accent2: "#A855F7" }</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="mt-12 pt-6 border-t border-white/[.06] flex flex-wrap items-center gap-3 text-[12px] text-slate-500">
+    <div class="flex items-center gap-2">
+      <div class="h-6 w-6 rounded-lg grad-bar grid place-items-center text-white font-display font-bold text-[11px]">P</div>
+      <span>© <span data-brand-name>PixlForge</span> <span data-brand-product>Pulse</span> · AI Client Reporting Portal</span>
+    </div>
+    <div class="ml-auto flex items-center gap-4">
+      <a data-support-link href="#" class="hover:text-slate-300 transition flex items-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5"></i><span data-support-email>pixlforge.studio03@gmail.com</span></a>
+      <span class="hidden sm:inline">Built by Naman Jain</span>
+    </div>
+  </footer>
+</main>
+
+<!-- Help FAB (mobile) -->
+<a data-support-link href="#" id="help-fab" class="lg:hidden fixed bottom-5 right-5 z-40 h-13 w-13 rounded-2xl btn-primary grid place-items-center shadow-2xl" style="height:52px;width:52px;"><i data-lucide="life-buoy" class="w-5 h-5"></i></a>
+
+<!-- ===================== WEBHOOK MODAL ===================== -->
+<div id="webhook-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+  <div class="glass ring-grad rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col">
+    <div class="flex items-center gap-3 p-5 border-b border-white/10">
+      <div class="h-9 w-9 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="webhook" class="w-4 h-4 accent"></i></div>
+      <div><h3 class="font-display font-bold text-[16px]">Load n8n Webhook Payload</h3><p class="text-[12px] text-slate-500">Paste the JSON your workflow returns — the report rebuilds instantly.</p></div>
+      <button onclick="closeWebhook()" class="ml-auto h-9 w-9 grid place-items-center rounded-lg btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="p-5 overflow-y-auto">
+      <textarea id="webhook-json" class="w-full h-64 inp font-mono text-[12px] leading-relaxed resize-none" spellcheck="false"></textarea>
+      <p id="webhook-err" class="text-[12px] text-red-400 mt-2 hidden"></p>
+    </div>
+    <div class="flex items-center gap-3 p-5 border-t border-white/10">
+      <button onclick="resetWebhook()" class="btn-ghost px-4 py-2.5 rounded-xl text-[13px] font-medium">Reset to sample</button>
+      <button onclick="hydrateFromTextarea()" class="btn-primary ml-auto px-5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Rebuild Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EMAIL MODAL ===================== -->
+<div id="email-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+  <div class="glass ring-grad rounded-2xl w-full max-w-lg">
+    <div class="flex items-center gap-3 p-5 border-b border-white/10">
+      <div class="h-9 w-9 rounded-lg grad-bar grid place-items-center"><i data-lucide="send" class="w-4 h-4 text-white"></i></div>
+      <div><h3 class="font-display font-bold text-[16px]">Email Report to Stakeholders</h3><p class="text-[12px] text-slate-500">Sends the branded PDF + summary.</p></div>
+      <button onclick="emailModal(false)" class="ml-auto h-9 w-9 grid place-items-center rounded-lg btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="p-5 space-y-4">
+      <div><label class="lbl">Recipients</label><input id="em-to" class="inp" value="founder@northwind.com, cmo@northwind.com"></div>
+      <div><label class="lbl">Subject</label><input id="em-sub" class="inp" value="Your Weekly Performance Report — Northwind Apparel"></div>
+      <div><label class="lbl">Message</label><textarea id="em-msg" class="inp h-24 resize-none">Hi team — your AI-generated performance report for this week is attached. Highlights: ROAS up to 4.2x and organic traffic +22%. Full action plan inside.</textarea></div>
+    </div>
+    <div class="flex items-center gap-3 p-5 border-t border-white/10">
+      <span class="text-[12px] text-slate-500 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-green-400"></i> Sent via your n8n + Gmail node</span>
+      <button onclick="sendEmail()" class="btn-primary ml-auto px-5 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2"><i data-lucide="send" class="w-4 h-4"></i> Send Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TOAST ===================== -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden">
+  <div class="glass ring-grad rounded-xl px-5 py-3.5 flex items-center gap-3 shadow-2xl">
+    <div class="h-8 w-8 rounded-lg bg-green-500/15 grid place-items-center"><i data-lucide="check" class="w-4 h-4 text-green-400"></i></div>
+    <span id="toast-msg" class="text-[13.5px] font-medium"></span>
+  </div>
+</div>
+
+<style>
+  .lbl{display:block;font-size:12px;font-weight:600;color:#9aa6bf;margin-bottom:7px;}
+  .inp{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:11px 13px;font-size:13.5px;color:#E7ECF6;outline:none;transition:.18s;}
+  .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .inp::placeholder{color:#5a647d;}
+  select.inp option{background:#0B0F1B;}
+</style>
+
+<!-- ======================================================================= -->
+<!-- ============================  APP SCRIPT  ============================= -->
+<!-- ======================================================================= -->
+<script>
+/* ==========================================================================
+   PIXLFORGE PULSE — CONFIGURATION
+   --------------------------------------------------------------------------
+   ▸ Everything you need to white-label & wire to YOUR n8n workflow is here.
+   ▸ Edit CONFIG.brand for branding. Edit CONFIG.webhookMap to map your n8n
+     webhook's JSON response onto the report. The shape your workflow should
+     return is documented in SAMPLE_PAYLOAD below (and /sample-data).
+   ========================================================================== */
+const CONFIG = {
+  brand: {
+    name:        "PixlForge",
+    product:     "Pulse",
+    tagline:     "AI Client Reporting",
+    supportEmail:"pixlforge.studio03@gmail.com",
+    website:     "https://pixlforgestudio03.netlify.app",
+    accent:      "#5B8CFF",   // neon blue
+    accent2:     "#A855F7",   // neon purple
+  },
+
+  // Accent presets shown in the White-Label studio
+  palettes: [
+    { name:"Pulse Blue",  a1:"#5B8CFF", a2:"#A855F7" },
+    { name:"Emerald",     a1:"#10B981", a2:"#22D3EE" },
+    { name:"Sunset",      a1:"#FB7185", a2:"#F59E0B" },
+    { name:"Royal",       a1:"#8B5CF6", a2:"#6366F1" },
+    { name:"Cyber Cyan",  a1:"#22D3EE", a2:"#3B82F6" },
+    { name:"Magma",       a1:"#F43F5E", a2:"#A855F7" },
+  ],
+
+  /* MAP YOUR n8n WEBHOOK JSON → REPORT.  Left = where the app reads it from.
+     Use dot paths. Change these to match your own workflow's output shape. */
+  webhookMap: {
+    client:        "client.name",
+    period:        "report.period",
+    summary:       "report.executive_summary",
+    kpis:          "report.kpis",            // [{label,value,delta,positive}]
+    insights:      "report.insights",        // [{type,title,detail,action}]
+    trafficLabels: "charts.traffic.labels",
+    trafficOrganic:"charts.traffic.organic",
+    trafficPaid:   "charts.traffic.paid",
+    channelLabels: "charts.channels.labels",
+    channelRevenue:"charts.channels.revenue",
+    channelSpend:  "charts.channels.spend",
+    sourceLabels:  "charts.sources.labels",
+    sourceValues:  "charts.sources.values",
+  },
+};
+
+/* ==========================================================================
+   SAMPLE WEBHOOK PAYLOAD  (this is exactly what your n8n workflow returns).
+   The report renders from this out-of-the-box, and it pre-fills the
+   "Load Webhook" modal so buyers can see the data → report mapping live.
+   ========================================================================== */
+const SAMPLE_PAYLOAD = {
+  client: { name: "Northwind Apparel", industry: "E-commerce / Retail" },
+  report: {
+    period: "Week of Jun 2 – Jun 8, 2026 · generated by AI agent",
+    executive_summary:
+      "Strong week, Northwind. Revenue climbed 14% to $186,400 while ad spend actually fell 8% — your blended ROAS rose to 4.2x, the best in two months. Organic traffic (+22%) is now your most efficient channel and is quietly carrying acquisition. The one watch-item: Meta CPA crept up 11% as creative fatigued. Net: you're growing profitably; the fastest win this week is shifting budget from tired Meta creative into the content engine that's already working.",
+    kpis: [
+      { label:"Revenue",        value:"$186,400", delta:"+14.0%", positive:true  },
+      { label:"ROAS",           value:"4.2x",     delta:"+0.5x",  positive:true  },
+      { label:"Conversion Rate",value:"3.8%",     delta:"+0.6pt", positive:true  },
+      { label:"Ad Spend",       value:"$24,800",  delta:"-8.0%",  positive:true  },
+      { label:"Organic Traffic",value:"48,200",   delta:"+22.0%", positive:true  },
+    ],
+    insights: [
+      { type:"opportunity", title:"Scale the content engine", detail:"Organic delivered 41% of revenue at the lowest blended cost of any channel. Blog + SEO landing pages are compounding.", action:"Commission 4 more bottom-funnel articles targeting high-intent keywords." },
+      { type:"warning", title:"Meta creative is fatiguing", detail:"Meta CPA rose 11% week-over-week while frequency hit 3.1. The audience is seeing the same ads too often.", action:"Refresh top 3 ad creatives and cap frequency at 2.0 before next flight." },
+      { type:"win", title:"Email flows are punching above weight", detail:"Automated email (welcome + abandoned cart) drove 18% of revenue from just 6% of sessions.", action:"Add a post-purchase upsell flow to compound this win." },
+    ],
+  },
+  charts: {
+    traffic: {
+      labels: ["W1","W2","W3","W4","W5","W6","W7","W8"],
+      organic:[3100,3300,3600,3900,4200,4600,5100,5600],
+      paid:   [2400,2500,2350,2600,2450,2300,2250,2200],
+    },
+    channels: {
+      labels: ["Google Ads","Meta","TikTok","Email","Organic"],
+      revenue:[52000,38000,16000,33600,46800],
+      spend:  [11200,9800,3800,0,0],
+    },
+    sources: {
+      labels: ["Organic","Paid Search","Social","Email","Direct","Referral"],
+      values: [41,18,14,12,9,6],
+    },
+  },
+};
+
+/* KPI options for onboarding */
+const KPI_OPTIONS = ["Conversion Rate","ROAS","Organic Traffic","Customer Acquisition Cost","Average Order Value","Revenue Growth","Email Revenue %","Cart Abandonment","Bounce Rate","LTV"];
+const DATA_SOURCES = [
+  { id:"ga4",     name:"Google Analytics 4", icon:"line-chart",  hint:"Sessions, conversions" , on:true },
+  { id:"gads",    name:"Google Ads",         icon:"megaphone",   hint:"Spend, ROAS"           , on:true },
+  { id:"meta",    name:"Meta Ads",           icon:"facebook",    hint:"Spend, CPA"            , on:false },
+  { id:"shopify", name:"Shopify",            icon:"shopping-bag",hint:"Orders, revenue"       , on:true },
+  { id:"gsc",     name:"Search Console",     icon:"search",      hint:"Impressions, clicks"   , on:false },
+  { id:"klaviyo", name:"Klaviyo / Email",    icon:"mail",        hint:"Flows, campaigns"      , on:false },
+];
+
+/* Pipeline + log scripts for the Automation Monitor */
+const PIPELINE_NODES = [
+  { ic:"clock",        label:"Schedule Trigger",  sub:"Mon 8:00 AM" },
+  { ic:"database",     label:"Fetch GA4 + Ads",   sub:"data sources" },
+  { ic:"calculator",   label:"Aggregate KPIs",    sub:"code node" },
+  { ic:"sparkles",     label:"Claude Analysis",   sub:"reasoning" },
+  { ic:"layout-template",label:"Render Report",   sub:"branded HTML" },
+  { ic:"send",         label:"Email + Log",       sub:"Gmail · Sheets" },
+];
+const LOG_SCRIPT = [
+  { s:"info", t:"Schedule trigger fired — weekly run for Northwind Apparel" },
+  { s:"run",  t:"Connecting to Google Analytics 4 …" },
+  { s:"ok",   t:"GA4 ✓  48,200 sessions · 3.8% conversion pulled" },
+  { s:"run",  t:"Connecting to Google Ads API …" },
+  { s:"ok",   t:"Google Ads ✓  $24,800 spend · 4.2x ROAS" },
+  { s:"ok",   t:"Shopify ✓  312 orders · $186,400 revenue" },
+  { s:"run",  t:"Aggregating 8-week KPI baseline (code node) …" },
+  { s:"ok",   t:"Baseline computed · deltas vs prior period ready" },
+  { s:"ai",   t:"Claude Sonnet 4 → analyzing performance & ROI …" },
+  { s:"ai",   t:"Claude → drafting executive summary + 3 insights …" },
+  { s:"ok",   t:"AI analysis complete · 3 insights, 3 actions" },
+  { s:"run",  t:"Rendering branded PixlForge report (HTML → PDF) …" },
+  { s:"ok",   t:"Report rendered ✓  northwind_2026-06-08.pdf" },
+  { s:"run",  t:"Sending to founder@northwind.com, cmo@northwind.com …" },
+  { s:"ok",   t:"Email delivered ✓  logged to Google Sheets" },
+  { s:"done", t:"Run finished in 41.8s · status: SUCCESS" },
+];
+
+/* ============================ RUNTIME STATE ============================ */
+let DATA = JSON.parse(JSON.stringify(SAMPLE_PAYLOAD));
+const charts = {};
+const PAGE_META = {
+  overview:  { title:"Command Center",     sub:"Real-time view of your AI reporting engine." },
+  onboard:   { title:"Client Onboarding",  sub:"Provision a new client's AI reporting agent." },
+  report:    { title:"Live AI Report",      sub:"The branded report your agent generated." },
+  monitor:   { title:"Automation Monitor",  sub:"Watch the n8n + Claude pipeline run, live." },
+  whitelabel:{ title:"White-Label Studio",  sub:"Re-brand the whole portal in seconds." },
+};
+
+/* ============================ HELPERS ============================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+function getPath(obj, path){ return path.split(".").reduce((o,k)=> (o==null?undefined:o[k]), obj); }
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+function icons(){ if(window.lucide) lucide.createIcons(); }
+function toast(msg){ const t=$("#toast"); $("#toast-msg").textContent=msg; t.classList.remove("hidden"); t.style.animation="fade .3s"; clearTimeout(window.__tt); window.__tt=setTimeout(()=>t.classList.add("hidden"),2600); }
+
+/* ============================ NAVIGATION ============================ */
+function go(view){
+  $$(".view").forEach(v=>v.classList.remove("active"));
+  $("#view-"+view).classList.add("active");
+  $$("[data-nav]").forEach(n=>n.classList.toggle("active", n.dataset.nav===view));
+  const m=PAGE_META[view]||{}; $("#page-title").textContent=m.title||""; $("#page-sub").textContent=m.sub||"";
+  if(window.innerWidth<1024) closeSidebar();
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(view==="overview") buildOverviewCharts();
+  if(view==="report")   buildReportCharts();
+  if(view==="monitor"  && !window.__pipelineRan) runPipeline();
+  icons();
+}
+function toggleSidebar(){ const s=$("#sidebar"),b=$("#backdrop"); const open=s.classList.contains("-translate-x-full"); s.classList.toggle("-translate-x-full"); b.classList.toggle("hidden", !open); }
+function closeSidebar(){ $("#sidebar").classList.add("-translate-x-full"); $("#backdrop").classList.add("hidden"); }
+
+/* ============================ BRANDING (white-label) ============================ */
+function applyBrand(){
+  const name = $("#wl-name").value || "PixlForge";
+  const prod = $("#wl-product").value || "Pulse";
+  const tag  = $("#wl-tag").value || "AI Client Reporting";
+  const mail = $("#wl-mail").value || CONFIG.brand.supportEmail;
+  $$("[data-brand-name]").forEach(e=>e.textContent=name);
+  $$("[data-brand-product]").forEach(e=>e.textContent=prod);
+  $$("[data-brand-tagline]").forEach(e=>e.textContent=tag);
+  $$("[data-support-email]").forEach(e=>e.textContent=mail);
+  $$("[data-support-link]").forEach(e=>e.href="mailto:"+mail+"?subject="+encodeURIComponent("Support — "+name+" "+prod));
+  document.title = name+" "+prod+" — AI Client Reporting Portal";
+}
+function setColors(a1,a2){
+  const r=document.documentElement.style;
+  r.setProperty("--accent",a1); r.setProperty("--accent2",a2);
+  r.setProperty("--accent-soft",hexA(a1,.14)); r.setProperty("--ring",hexA(a1,.45));
+  $("#wl-a1") && ($("#wl-a1").value=a1); $("#wl-a2") && ($("#wl-a2").value=a2);
+  $("#theme-export") && ($("#theme-export").textContent=`{ accent: "${a1}", accent2: "${a2}" }`);
+  refreshChartsTheme();
+}
+function applyCustomColors(){ setColors($("#wl-a1").value, $("#wl-a2").value); }
+function hexA(hex,a){ const h=hex.replace("#",""); const n=parseInt(h.length===3?h.split("").map(c=>c+c).join(""):h,16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+function buildSwatches(){
+  const w=$("#swatches"); w.innerHTML="";
+  CONFIG.palettes.forEach(p=>{
+    const b=el("button","h-9 w-9 rounded-full ring-2 ring-white/10 hover:ring-white/40 transition relative");
+    b.style.background=`linear-gradient(135deg,${p.a1},${p.a2})`; b.title=p.name;
+    b.onclick=()=>{ setColors(p.a1,p.a2); toast("Theme → "+p.name); };
+    w.appendChild(b);
+  });
+}
+
+/* ============================ OVERVIEW ============================ */
+function buildKpis(){
+  const row=$("#kpi-row"); row.innerHTML="";
+  const meta=[
+    { icon:"dollar-sign", label:"Revenue (wk)", val:"$186.4k", delta:"+14%", up:true },
+    { icon:"trending-up", label:"Blended ROAS", val:"4.2x",    delta:"+0.5x",up:true },
+    { icon:"mouse-pointer-click", label:"Conv. Rate", val:"3.8%", delta:"+0.6pt", up:true },
+    { icon:"users", label:"Organic Sessions", val:"48.2k", delta:"+22%", up:true },
+  ];
+  meta.forEach(k=>{
+    row.appendChild(el("div","glass glass-hover rounded-2xl p-5",`
+      <div class="flex items-center justify-between mb-3">
+        <div class="h-10 w-10 rounded-xl bg-accent/10 grid place-items-center"><i data-lucide="${k.icon}" class="w-5 h-5 accent"></i></div>
+        <span class="text-[11px] font-semibold px-2 py-1 rounded-lg ${k.up?'bg-green-500/10 text-green-400':'bg-red-500/10 text-red-400'}">${k.up?'▲':'▼'} ${k.delta}</span>
+      </div>
+      <div class="font-display font-extrabold text-2xl nums tracking-tight">${k.val}</div>
+      <div class="text-[12.5px] text-slate-500 mt-0.5">${k.label}</div>`));
+  });
+}
+function buildMiniFeed(){
+  const f=$("#mini-feed"); f.innerHTML="";
+  const items=[
+    { ic:"check", c:"text-green-400", t:"Weekly report emailed to Northwind", time:"2m ago" },
+    { ic:"sparkles", c:"accent", t:"Claude generated 3 new insights", time:"2m ago" },
+    { ic:"database", c:"text-cyan-400", t:"GA4 + Ads data synced", time:"3m ago" },
+    { ic:"user-plus", c:"text-purple-400", t:"Lumen Skincare onboarded", time:"1h ago" },
+    { ic:"alert-triangle", c:"text-amber-400", t:"Meta CPA anomaly flagged", time:"3h ago" },
+  ];
+  items.forEach(i=>f.appendChild(el("div","flex items-start gap-3",`
+    <div class="h-7 w-7 rounded-lg bg-white/[.04] grid place-items-center flex-none"><i data-lucide="${i.ic}" class="w-3.5 h-3.5 ${i.c}"></i></div>
+    <div class="min-w-0"><div class="text-slate-300 leading-snug">${i.t}</div><div class="text-[11px] text-slate-600">${i.time}</div></div>`)));
+}
+
+/* ============================ ONBOARDING ============================ */
+function buildKpiChips(){
+  const w=$("#kpi-chips"); w.innerHTML="";
+  KPI_OPTIONS.forEach((k,i)=>{
+    const on=i<4;
+    const c=el("button",`px-3.5 py-2 rounded-xl text-[12.5px] font-medium border transition ${on?'chip-on':'chip-off'}`,k);
+    c.dataset.on=on?"1":"0";
+    c.onclick=()=>{ const v=c.dataset.on==="1"; c.dataset.on=v?"0":"1"; c.className=`px-3.5 py-2 rounded-xl text-[12.5px] font-medium border transition ${v?'chip-off':'chip-on'}`; };
+    w.appendChild(c);
+  });
+}
+function buildSources(){
+  const w=$("#sources-grid"); w.innerHTML="";
+  DATA_SOURCES.forEach(s=>{
+    const card=el("div",`rounded-xl p-3.5 border flex items-center gap-3 transition ${s.on?'src-on':'src-off'}`);
+    card.innerHTML=`
+      <div class="h-9 w-9 rounded-lg bg-white/[.05] grid place-items-center flex-none"><i data-lucide="${s.icon}" class="w-4 h-4 ${s.on?'accent':'text-slate-400'}"></i></div>
+      <div class="min-w-0 flex-1"><div class="text-[13px] font-semibold truncate">${s.name}</div><div class="text-[11px] text-slate-500">${s.hint}</div></div>
+      <span class="conn text-[11px] font-semibold ${s.on?'text-green-400':'text-slate-500'}">${s.on?'Connected':'Connect'}</span>`;
+    card.onclick=()=>{ s.on=!s.on; buildSources(); };
+    w.appendChild(card);
+  });
+  icons();
+}
+function toggleApi(){ $("#api-body").classList.toggle("hidden"); $("#api-caret").style.transform = $("#api-body").classList.contains("hidden")?"rotate(0)":"rotate(180deg)"; }
+function submitOnboard(){
+  const name=$("#f-biz").value||"New client";
+  toast("✓ "+name+"'s AI agent provisioned — first report Monday");
+  setTimeout(()=>{ DATA.client.name=name; $("#rep-client").textContent=name; go("monitor"); }, 700);
+}
+
+/* ============================ REPORT ============================ */
+function renderReport(){
+  $("#rep-client").textContent  = getPath(DATA, CONFIG.webhookMap.client)  || "Client";
+  $("#rep-period").textContent  = getPath(DATA, CONFIG.webhookMap.period)  || "";
+  $("#rep-summary").textContent = getPath(DATA, CONFIG.webhookMap.summary) || "";
+
+  // KPIs
+  const kw=$("#rep-kpis"); kw.innerHTML="";
+  (getPath(DATA,CONFIG.webhookMap.kpis)||[]).forEach(k=>{
+    kw.appendChild(el("div","glass rounded-2xl p-4",`
+      <div class="text-[11.5px] text-slate-500 mb-1.5 truncate">${k.label}</div>
+      <div class="font-display font-extrabold text-xl nums tracking-tight print-text-dark">${k.value}</div>
+      <div class="text-[11.5px] font-semibold mt-1 ${k.positive?'text-green-400':'text-red-400'}">${k.positive?'▲':'▼'} ${k.delta}</div>`));
+  });
+
+  // Insights
+  const iw=$("#rep-insights"); iw.innerHTML="";
+  const styleMap={
+    opportunity:{ic:"trending-up", lbl:"Opportunity", cls:"text-cyan-400 bg-cyan-500/10 border-cyan-500/20"},
+    warning:    {ic:"alert-triangle", lbl:"Watch-out", cls:"text-amber-400 bg-amber-500/10 border-amber-500/20"},
+    win:        {ic:"party-popper", lbl:"Win", cls:"text-green-400 bg-green-500/10 border-green-500/20"},
+  };
+  (getPath(DATA,CONFIG.webhookMap.insights)||[]).forEach(ins=>{
+    const st=styleMap[ins.type]||styleMap.opportunity;
+    iw.appendChild(el("div","rounded-2xl p-4 border border-white/8 bg-white/[.02] flex gap-4",`
+      <div class="h-9 w-9 rounded-lg grid place-items-center flex-none border ${st.cls}"><i data-lucide="${st.ic}" class="w-4 h-4"></i></div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 mb-1 flex-wrap">
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${st.cls}">${st.lbl}</span>
+          <h4 class="font-semibold text-[14px] print-text-dark">${ins.title}</h4>
+        </div>
+        <p class="text-[13px] text-slate-400 leading-relaxed mb-2 print-text-dark">${ins.detail}</p>
+        <div class="text-[12.5px] flex items-start gap-1.5"><i data-lucide="arrow-right-circle" class="w-4 h-4 accent mt-0.5 flex-none"></i><span class="text-slate-300 print-text-dark"><b>Action:</b> ${ins.action}</span></div>
+      </div>`));
+  });
+  icons();
+}
+
+/* ============================ CHARTS ============================ */
+function chartFont(){ return { family:"Inter", size:11 }; }
+function gridColor(){ return "rgba(255,255,255,.06)"; }
+function tickColor(){ return "#7c879e"; }
+function accentVals(){ const cs=getComputedStyle(document.documentElement); return { a1:cs.getPropertyValue("--accent").trim()||"#5B8CFF", a2:cs.getPropertyValue("--accent2").trim()||"#A855F7" }; }
+function grad(ctx,area,hex,top=.45,bot=0){ const g=ctx.createLinearGradient(0,area.top,0,area.bottom); g.addColorStop(0,hexA(hex,top)); g.addColorStop(1,hexA(hex,bot)); return g; }
+function destroy(k){ if(charts[k]){ charts[k].destroy(); delete charts[k]; } }
+
+function lineTraffic(canvasId, key){
+  const c=$("#"+canvasId); if(!c) return; destroy(key);
+  const {a1,a2}=accentVals();
+  const labels=getPath(DATA,CONFIG.webhookMap.trafficLabels)||[];
+  const organic=getPath(DATA,CONFIG.webhookMap.trafficOrganic)||[];
+  const paid=getPath(DATA,CONFIG.webhookMap.trafficPaid)||[];
+  charts[key]=new Chart(c,{type:"line",data:{labels,datasets:[
+    {label:"Organic",data:organic,borderColor:a1,borderWidth:2.5,tension:.4,fill:true,pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:a1,
+      backgroundColor:(x)=>{const{ctx,chartArea}=x.chart; return chartArea?grad(ctx,chartArea,a1):"transparent";}},
+    {label:"Paid",data:paid,borderColor:a2,borderWidth:2.5,tension:.4,fill:true,pointRadius:0,pointHoverRadius:5,pointHoverBackgroundColor:a2,
+      backgroundColor:(x)=>{const{ctx,chartArea}=x.chart; return chartArea?grad(ctx,chartArea,a2,.28):"transparent";}},
+  ]},options:baseOpts({legend:true})});
+}
+function barChannels(canvasId, key){
+  const c=$("#"+canvasId); if(!c) return; destroy(key);
+  const {a1,a2}=accentVals();
+  const labels=getPath(DATA,CONFIG.webhookMap.channelLabels)||[];
+  const revenue=getPath(DATA,CONFIG.webhookMap.channelRevenue)||[];
+  const spend=getPath(DATA,CONFIG.webhookMap.channelSpend)||[];
+  charts[key]=new Chart(c,{type:"bar",data:{labels,datasets:[
+    {label:"Revenue",data:revenue,backgroundColor:a1,borderRadius:7,maxBarThickness:26},
+    {label:"Spend",data:spend,backgroundColor:hexA(a2,.55),borderRadius:7,maxBarThickness:26},
+  ]},options:baseOpts({legend:true,money:true})});
+}
+function doughnutSources(canvasId,key){
+  const c=$("#"+canvasId); if(!c) return; destroy(key);
+  const {a1,a2}=accentVals();
+  const labels=getPath(DATA,CONFIG.webhookMap.sourceLabels)||[];
+  const values=getPath(DATA,CONFIG.webhookMap.sourceValues)||[];
+  const palette=[a1,a2,"#22D3EE","#10B981","#F59E0B","#64748B"];
+  charts[key]=new Chart(c,{type:"doughnut",data:{labels,datasets:[{data:values,backgroundColor:palette,borderColor:"#0B0F1B",borderWidth:3,hoverOffset:6}]},
+    options:{maintainAspectRatio:false,cutout:"66%",plugins:{legend:{position:"bottom",labels:{color:tickColor(),font:chartFont(),padding:13,usePointStyle:true,pointStyleWidth:8}},
+      tooltip:tooltipStyle()}}});
+}
+function baseOpts({legend=false,money=false}={}){
+  return {maintainAspectRatio:false,interaction:{intersect:false,mode:"index"},
+    plugins:{legend:legend?{position:"top",align:"end",labels:{color:tickColor(),font:chartFont(),usePointStyle:true,pointStyleWidth:8,padding:14}}:{display:false},
+      tooltip:tooltipStyle(money)},
+    scales:{x:{grid:{display:false},ticks:{color:tickColor(),font:chartFont()}},
+      y:{grid:{color:gridColor()},ticks:{color:tickColor(),font:chartFont(),callback:v=>money?("$"+(v>=1000?(v/1000)+"k":v)):v}}}};
+}
+function tooltipStyle(money=false){ return {backgroundColor:"#0B0F1B",borderColor:"rgba(255,255,255,.1)",borderWidth:1,padding:11,cornerRadius:10,titleColor:"#fff",bodyColor:"#cbd5e1",usePointStyle:true,
+  callbacks: money?{label:(c)=>` ${c.dataset.label}: $${Number(c.raw).toLocaleString()}`}:{}}; }
+
+function buildOverviewCharts(){ lineTraffic("chart-traffic","ovTraffic"); doughnutSources("chart-sources","ovSources"); barChannels("chart-channels","ovChannels"); }
+function buildReportCharts(){ lineTraffic("rep-chart-traffic","repTraffic"); barChannels("rep-chart-channels","repChannels"); }
+function refreshChartsTheme(){
+  if($("#view-overview").classList.contains("active")) buildOverviewCharts();
+  if($("#view-report").classList.contains("active"))   buildReportCharts();
+}
+
+/* ============================ AUTOMATION MONITOR ============================ */
+function buildPipeline(active=-1){
+  const w=$("#pipeline"); w.innerHTML="";
+  PIPELINE_NODES.forEach((n,i)=>{
+    let state=""; if(i<active)state="done"; else if(i===active)state="run";
+    const node=el("div",`pnode ${state} flex-none w-[150px] rounded-xl p-3.5 border border-white/10 bg-white/[.02]`,`
+      <div class="flex items-center gap-2 mb-2">
+        <div class="pnode-ic h-7 w-7 rounded-lg ${i<=active?'grad-bar':'bg-white/[.06]'} grid place-items-center"><i data-lucide="${i<active?'check':n.ic}" class="w-3.5 h-3.5 ${i<=active?'text-white':'text-slate-400'}"></i></div>
+        <span class="text-[10px] font-mono text-slate-600">0${i+1}</span>
+      </div>
+      <div class="text-[12.5px] font-semibold leading-tight">${n.label}</div>
+      <div class="text-[10.5px] text-slate-500 mt-0.5">${n.sub}</div>`);
+    w.appendChild(node);
+    if(i<PIPELINE_NODES.length-1){ const arr=el("div","flex-none self-center text-slate-700",'<i data-lucide="chevron-right" class="w-4 h-4"></i>'); w.appendChild(arr); }
+  });
+  icons();
+}
+function logRow(item){
+  const map={info:{c:"text-slate-400",p:"›"},run:{c:"text-cyan-400",p:"▸"},ok:{c:"text-green-400",p:"✓"},ai:{c:"accent",p:"✦"},done:{c:"text-green-400 font-bold",p:"■"}};
+  const m=map[item.s]||map.info;
+  const now=new Date(); // display only
+  const hh=String(now.getHours()).padStart(2,"0"), mm=String(now.getMinutes()).padStart(2,"0"), ss=String(now.getSeconds()).padStart(2,"0");
+  return `<div class="term-line flex gap-3"><span class="text-slate-700 select-none">${hh}:${mm}:${ss}</span><span class="${m.c}">${m.p}</span><span class="${m.c}">${item.t}</span></div>`;
+}
+let runStats={start:0};
+function runPipeline(){
+  window.__pipelineRan=true;
+  const term=$("#terminal"); term.innerHTML="";
+  const btn=$("#run-btn"); btn.disabled=true; btn.style.opacity=".6"; btn.innerHTML='<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Running…'; icons();
+  buildPipeline(0);
+  let i=0, node=0;
+  const stepsPerNode=Math.ceil(LOG_SCRIPT.length/PIPELINE_NODES.length);
+  const timer=setInterval(()=>{
+    if(i>=LOG_SCRIPT.length){
+      clearInterval(timer); buildPipeline(PIPELINE_NODES.length);
+      btn.disabled=false; btn.style.opacity="1"; btn.innerHTML='<i data-lucide="rotate-cw" class="w-4 h-4"></i> Run Again'; icons();
+      term.insertAdjacentHTML("beforeend",`<div class="term-line flex gap-2 mt-2 text-slate-600"><span class="blink">▋</span></div>`);
+      term.scrollTop=term.scrollHeight;
+      buildRunStats(true); return;
+    }
+    term.insertAdjacentHTML("beforeend",logRow(LOG_SCRIPT[i]));
+    term.scrollTop=term.scrollHeight;
+    i++; const nn=Math.min(PIPELINE_NODES.length-1, Math.floor(i/stepsPerNode));
+    if(nn!==node){ node=nn; buildPipeline(node); }
+  }, 520);
+  buildRunStats(false);
+  buildRunHistory();
+}
+function buildRunStats(done){
+  const w=$("#run-stats"); w.innerHTML="";
+  const rows=[
+    ["Status", done?'<span class="text-green-400 font-semibold">● Success</span>':'<span class="text-cyan-400 font-semibold">● Running</span>'],
+    ["Duration", done?"41.8s":"…"],
+    ["Nodes executed", done?"14 / 14":"…"],
+    ["Tokens (Claude)", done?"3,820":"…"],
+    ["Est. cost", done?"$0.011":"…"],
+  ];
+  rows.forEach(([k,v])=>w.appendChild(el("div","flex items-center justify-between",`<span class="text-slate-400">${k}</span><span class="nums">${v}</span>`)));
+}
+function buildRunHistory(){
+  const w=$("#run-history"); w.innerHTML="";
+  const hist=[
+    ["Today 08:00","Success","41.8s"],["Jun 1 08:00","Success","39.2s"],["May 25 08:00","Success","43.0s"],["May 18 08:00","Success","40.1s"],
+  ];
+  hist.forEach(([d,s,t])=>w.appendChild(el("div","flex items-center gap-2.5 p-2 rounded-lg hover:bg-white/[.03] transition",`
+    <span class="h-2 w-2 rounded-full bg-green-500 flex-none"></span>
+    <span class="text-slate-300 flex-1">${d}</span><span class="text-[11px] text-slate-600">${t}</span>
+    <span class="text-[10.5px] font-semibold text-green-400">${s}</span>`)));
+}
+
+/* ============================ MODALS / ACTIONS ============================ */
+function openWebhook(){ $("#webhook-json").value=JSON.stringify(SAMPLE_PAYLOAD,null,2); $("#webhook-err").classList.add("hidden"); showModal("#webhook-modal"); }
+function closeWebhook(){ hideModal("#webhook-modal"); }
+function resetWebhook(){ $("#webhook-json").value=JSON.stringify(SAMPLE_PAYLOAD,null,2); $("#webhook-err").classList.add("hidden"); }
+function hydrateFromTextarea(){
+  try{
+    const parsed=JSON.parse($("#webhook-json").value);
+    DATA=parsed; renderReport();
+    if($("#view-report").classList.contains("active")) buildReportCharts();
+    closeWebhook(); go("report"); toast("✓ Report rebuilt from webhook payload");
+  }catch(e){ const err=$("#webhook-err"); err.textContent="Invalid JSON — "+e.message; err.classList.remove("hidden"); }
+}
+function emailModal(open){ open?showModal("#email-modal"):hideModal("#email-modal"); }
+function sendEmail(){ emailModal(false); toast("✓ Report emailed to stakeholders"); }
+function downloadPDF(){ toast("Preparing PDF… use the print dialog → Save as PDF"); setTimeout(()=>window.print(),650); }
+function showModal(sel){ const m=$(sel); m.classList.remove("hidden"); m.classList.add("flex"); icons(); }
+function hideModal(sel){ const m=$(sel); m.classList.add("hidden"); m.classList.remove("flex"); }
+
+function onClientSwitch(name){
+  DATA.client.name=name; $("#rep-client").textContent=name;
+  toast("Switched to "+name);
+}
+
+/* ============================ INIT ============================ */
+function init(){
+  // inject chip/source helper classes
+  const s=document.createElement("style");
+  s.textContent=`
+    .chip-on{background:var(--accent-soft);border-color:var(--ring);color:#fff;}
+    .chip-off{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.09);color:#9aa6bf;}
+    .src-on{background:var(--accent-soft);border-color:var(--ring);cursor:pointer;}
+    .src-off{background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.08);cursor:pointer;}
+    .animate-spin{animation:spin 1s linear infinite;}`;
+  document.head.appendChild(s);
+
+  // brand defaults from CONFIG
+  $("#wl-name").value=CONFIG.brand.name; $("#wl-product").value=CONFIG.brand.product;
+  $("#wl-tag").value=CONFIG.brand.tagline; $("#wl-mail").value=CONFIG.brand.supportEmail;
+  $("#wl-a1").value=CONFIG.brand.accent; $("#wl-a2").value=CONFIG.brand.accent2;
+  setColors(CONFIG.brand.accent,CONFIG.brand.accent2);
+  applyBrand();
+  buildSwatches();
+
+  buildKpis(); buildMiniFeed();
+  buildKpiChips(); buildSources();
+  renderReport();
+  buildOverviewCharts();
+  buildRunHistory(); buildPipeline(-1);
+
+  icons();
+  // re-render charts on resize (debounced)
+  let rt; window.addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(refreshChartsTheme,250); });
+  // ESC closes modals
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ hideModal("#webhook-modal"); hideModal("#email-modal"); } });
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
