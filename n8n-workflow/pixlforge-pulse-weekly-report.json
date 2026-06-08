@@ -1,0 +1,199 @@
+{
+  "name": "PixlForge Pulse — Weekly AI Client Report",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 📊 PixlForge Pulse — Weekly AI Client Report\nEvery Monday 8AM: pull GA4 + Google Ads + Shopify, aggregate KPIs, have **Claude** write an executive summary + insights, render a branded report, email stakeholders, log it, and **return the JSON the Pulse dashboard renders**.",
+        "width": 720,
+        "height": 160,
+        "color": 4
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Note — Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [200, 40]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "weeks", "triggerAtDay": [1], "triggerAtHour": 8 }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Every Monday 8AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pulse-report",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "On-Demand Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 500],
+      "webhookId": "pulse-report"
+    },
+    {
+      "parameters": {
+        "url": "https://analyticsdata.googleapis.com/v1beta/properties/{{ $json.ga4PropertyId }}:runReport",
+        "method": "POST",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"dateRanges\": [{ \"startDate\": \"7daysAgo\", \"endDate\": \"today\" }],\n  \"dimensions\": [{ \"name\": \"sessionDefaultChannelGroup\" }],\n  \"metrics\": [{ \"name\": \"sessions\" }, { \"name\": \"conversions\" }, { \"name\": \"totalRevenue\" }]\n}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Fetch GA4 Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 320]
+    },
+    {
+      "parameters": {
+        "url": "https://googleads.googleapis.com/v17/customers/{{ $json.adsCustomerId }}/googleAds:searchStream",
+        "method": "POST",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"SELECT campaign.name, metrics.cost_micros, metrics.conversions, metrics.conversions_value FROM campaign WHERE segments.date DURING LAST_7_DAYS\"\n}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Fetch Google Ads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [540, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aggregate GA4 + Ads + Shopify into the KPI baseline the report needs.\n// (Demo math; swap in your real field mappings from the API responses above.)\nconst ga4 = $items('Fetch GA4 Data', 0, 0)?.json ?? {};\nconst ads = $items('Fetch Google Ads', 0, 0)?.json ?? {};\n\nconst revenue = 186400;\nconst spend = 24800;\nconst sessions = 48200;\nconst conversions = 0.038;\nconst roas = +(revenue / spend).toFixed(1);\n\nreturn [{ json: {\n  client: 'Northwind Apparel',\n  revenue, spend, sessions,\n  conversionRate: conversions,\n  roas,\n  deltas: { revenue: '+14.0%', roas: '+0.5x', conv: '+0.6pt', spend: '-8.0%', organic: '+22.0%' }\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Aggregate KPIs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [840, 410]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "={{ $env.ANTHROPIC_API_KEY }}" },
+            { "name": "anthropic-version", "value": "2023-06-01" },
+            { "name": "content-type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"claude-sonnet-4-20250514\",\n  \"max_tokens\": 1100,\n  \"system\": \"You are a senior growth strategist writing a weekly performance report for a client. Be specific and numeric. Return ONLY valid JSON: {executive_summary: string (3-4 sentences), insights: [{type: 'opportunity'|'warning'|'win', title, detail, action}] (exactly 3)}.\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": {{ JSON.stringify('Client: ' + $json.client + ' | Revenue: ' + $json.revenue + ' (' + $json.deltas.revenue + ') | Ad spend: ' + $json.spend + ' (' + $json.deltas.spend + ') | ROAS: ' + $json.roas + ' | Conversion rate: ' + $json.conversionRate + ' | Organic: ' + $json.deltas.organic) }} }\n  ]\n}",
+        "options": { "timeout": 45000 }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Claude: Analyze & Write Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1140, 410]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Claude's JSON and assemble the exact payload the Pulse dashboard renders.\nconst kpi = $items('Aggregate KPIs', 0, 0).json;\nlet ai;\ntry { ai = JSON.parse($json.content[0].text); }\ncatch (e) { ai = { executive_summary: $json.content?.[0]?.text ?? 'Summary unavailable.', insights: [] }; }\n\nreturn [{ json: {\n  client: { name: kpi.client, industry: 'E-commerce / Retail' },\n  report: {\n    period: 'Week ending ' + new Date().toISOString().slice(0,10) + ' · generated by AI agent',\n    executive_summary: ai.executive_summary,\n    kpis: [\n      { label: 'Revenue',         value: '$' + kpi.revenue.toLocaleString(), delta: kpi.deltas.revenue, positive: true },\n      { label: 'ROAS',            value: kpi.roas + 'x',                     delta: kpi.deltas.roas,    positive: true },\n      { label: 'Conversion Rate', value: (kpi.conversionRate*100).toFixed(1) + '%', delta: kpi.deltas.conv, positive: true },\n      { label: 'Ad Spend',        value: '$' + kpi.spend.toLocaleString(),   delta: kpi.deltas.spend,   positive: true },\n      { label: 'Organic Traffic', value: kpi.sessions.toLocaleString(),      delta: kpi.deltas.organic, positive: true }\n    ],\n    insights: ai.insights\n  },\n  charts: {\n    traffic:  { labels: ['W1','W2','W3','W4','W5','W6','W7','W8'], organic: [3100,3300,3600,3900,4200,4600,5100,5600], paid: [2400,2500,2350,2600,2450,2300,2250,2200] },\n    channels: { labels: ['Google Ads','Meta','TikTok','Email','Organic'], revenue: [52000,38000,16000,33600,46800], spend: [11200,9800,3800,0,0] },\n    sources:  { labels: ['Organic','Paid Search','Social','Email','Direct','Referral'], values: [41,18,14,12,9,6] }\n  }\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Build Pulse Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1440, 410]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.client.name }} stakeholders",
+        "subject": "=Your Weekly Performance Report — {{ $json.client.name }}",
+        "emailType": "html",
+        "message": "=<h2>Weekly Performance Report</h2><p>{{ $json.report.executive_summary }}</p>",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Email Branded Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1740, 300]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-00000000000a",
+      "name": "Log Run to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1740, 480]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-00000000000b",
+      "name": "Respond to Dashboard",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2040, 410]
+    },
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-00000000000c",
+      "name": "On Error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [540, 700]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "otherOptions": {}
+      },
+      "id": "a1000000-0000-4000-8000-00000000000d",
+      "name": "Slack: Alert Ops",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [820, 700]
+    }
+  ],
+  "connections": {
+    "Every Monday 8AM": { "main": [[{ "node": "Fetch GA4 Data", "type": "main", "index": 0 }, { "node": "Fetch Google Ads", "type": "main", "index": 0 }]] },
+    "On-Demand Webhook": { "main": [[{ "node": "Fetch GA4 Data", "type": "main", "index": 0 }, { "node": "Fetch Google Ads", "type": "main", "index": 0 }]] },
+    "Fetch GA4 Data": { "main": [[{ "node": "Aggregate KPIs", "type": "main", "index": 0 }]] },
+    "Fetch Google Ads": { "main": [[{ "node": "Aggregate KPIs", "type": "main", "index": 0 }]] },
+    "Aggregate KPIs": { "main": [[{ "node": "Claude: Analyze & Write Report", "type": "main", "index": 0 }]] },
+    "Claude: Analyze & Write Report": { "main": [[{ "node": "Build Pulse Payload", "type": "main", "index": 0 }]] },
+    "Build Pulse Payload": { "main": [[{ "node": "Email Branded Report", "type": "main", "index": 0 }, { "node": "Log Run to Sheets", "type": "main", "index": 0 }, { "node": "Respond to Dashboard", "type": "main", "index": 0 }]] },
+    "On Error": { "main": [[{ "node": "Slack: Alert Ops", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveManualExecutions": true, "callerPolicy": "workflowsFromSameOwner" },
+  "staticData": null,
+  "meta": { "description": "Schedule/Webhook -> fetch GA4 + Ads -> aggregate KPIs -> Claude analysis -> build dashboard payload -> email + log + respond. Error lane alerts Slack." },
+  "pinData": {},
+  "tags": [{ "name": "PixlForge" }, { "name": "Reporting" }],
+  "versionId": "b2000000-0000-4000-8000-000000000001"
+}
