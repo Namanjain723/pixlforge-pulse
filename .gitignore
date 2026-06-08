@@ -26,10 +26,13 @@ node_modules/
 ~$*
 
 # ===== INTERNAL — kept in the private backup repo only, NEVER in public =====
-CAPABILITIES.md          # reveals what's mock vs. real
-fiverr/                  # gig copy, pricing & LinkedIn strategy
-tools/                   # screenshot / build scripts
-assets/_*.html           # image-generation scratch pages
-assets/landing_hero.png  # dev captures (not used in README)
+# Internal scoping doc (reveals mock vs. real), gig copy & pricing, build
+# tooling, and image-generation scratch files. Force-added only to the
+# private backup repo.
+CAPABILITIES.md
+fiverr/
+tools/
+assets/_*.html
+assets/landing_hero.png
 assets/landing_full.png
 assets/report_full.png
