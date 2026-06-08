@@ -1,0 +1,35 @@
+# Environment / secrets
+.env
+.env.local
+*_CREDENTIALS*
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python (screenshot tooling)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node (if ever added)
+node_modules/
+
+# Temp
+*.log
+*.tmp
+~$*
+
+# ===== INTERNAL — kept in the private backup repo only, NEVER in public =====
+CAPABILITIES.md          # reveals what's mock vs. real
+fiverr/                  # gig copy, pricing & LinkedIn strategy
+tools/                   # screenshot / build scripts
+assets/_*.html           # image-generation scratch pages
+assets/landing_hero.png  # dev captures (not used in README)
+assets/landing_full.png
+assets/report_full.png
