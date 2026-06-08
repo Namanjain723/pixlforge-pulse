@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PixlForge Pulse — Start Here · Live Demo</title>
+<meta name="description" content="An AI agent that builds and sends your clients' performance reports automatically. Open the live demo and test it yourself." />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { sans:["Inter","sans-serif"], display:["Sora","Inter","sans-serif"], mono:["JetBrains Mono","monospace"] } } } };
+</script>
+<style>
+  :root{--a1:#5B8CFF;--a2:#A855F7;}
+  html,body{background:#05070D;color:#E7ECF6;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;scroll-behavior:smooth;}
+  .aurora{background:radial-gradient(60rem 50rem at 8% -10%,rgba(91,140,255,.18),transparent 60%),radial-gradient(50rem 45rem at 100% 0%,rgba(168,85,247,.16),transparent 55%),radial-gradient(45rem 45rem at 50% 130%,rgba(34,211,238,.08),transparent 60%);}
+  .grid-bg{background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:46px 46px;}
+  .disp{font-family:Sora,sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .grad{background:linear-gradient(100deg,var(--a1),var(--a2));}
+  .gradtext{background:linear-gradient(100deg,#7AA0FF,#C77DFF);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .glass{background:linear-gradient(180deg,rgba(21,27,45,.7),rgba(11,15,27,.7));border:1px solid rgba(255,255,255,.07);backdrop-filter:blur(14px);box-shadow:0 18px 50px -22px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.04);}
+  .glass-hover{transition:.25s cubic-bezier(.4,0,.2,1);}
+  .glass-hover:hover{border-color:rgba(91,140,255,.45);transform:translateY(-4px);box-shadow:0 30px 70px -26px rgba(0,0,0,.9),0 0 0 1px rgba(91,140,255,.4);}
+  .btn{background:linear-gradient(100deg,var(--a1),var(--a2));color:#fff;box-shadow:0 14px 38px -12px rgba(91,140,255,.6);transition:.2s;}
+  .btn:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 20px 50px -14px rgba(91,140,255,.7);}
+  .btn-g{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);transition:.2s;}
+  .btn-g:hover{background:rgba(255,255,255,.08);border-color:rgba(91,140,255,.45);}
+  .ring-grad{position:relative;}
+  .ring-grad::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(120deg,var(--a1),var(--a2),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}
+  .shot{border-radius:14px;border:1px solid rgba(255,255,255,.09);box-shadow:0 26px 60px -28px rgba(0,0,0,.9);}
+  .pulse-dot{position:relative;}
+  .pulse-dot::after{content:"";position:absolute;inset:-4px;border-radius:9999px;background:#22c55e;opacity:.45;animation:pulse 1.8s ease-out infinite;}
+  @keyframes pulse{0%{transform:scale(.7);opacity:.6}70%{transform:scale(1.8);opacity:0}100%{opacity:0}}
+  *::-webkit-scrollbar{width:9px;height:9px;}*::-webkit-scrollbar-thumb{background:#222c45;border-radius:9px;border:2px solid #05070D;}
+  .reveal{opacity:0;transform:translateY(22px);transition:.7s cubic-bezier(.2,.7,.2,1);}
+  .reveal.in{opacity:1;transform:none;}
+</style>
+</head>
+<body class="aurora min-h-screen">
+<div class="grid-bg fixed inset-0 pointer-events-none opacity-60"></div>
+
+<!-- NAV -->
+<header class="relative z-20 max-w-6xl mx-auto px-6 py-5 flex items-center gap-3">
+  <div class="h-10 w-10 rounded-xl grad grid place-items-center font-display font-extrabold text-white text-xl shadow-lg">P</div>
+  <div class="leading-tight"><div class="font-display font-extrabold text-lg">PixlForge <span class="gradtext">Pulse</span></div><div class="text-[10.5px] text-slate-500">AI Client Reporting Portal</div></div>
+  <nav class="ml-auto hidden sm:flex items-center gap-6 text-[13.5px] text-slate-400">
+    <a href="#features" class="hover:text-white transition">Features</a>
+    <a href="#test" class="hover:text-white transition">Test it</a>
+    <a href="#included" class="hover:text-white transition">What you get</a>
+  </nav>
+  <a href="index.html" class="btn ml-4 px-4 py-2.5 rounded-xl text-[13px] font-semibold flex items-center gap-2"><i data-lucide="play" class="w-4 h-4"></i> Live Demo</a>
+</header>
+
+<!-- HERO -->
+<section class="relative z-10 max-w-6xl mx-auto px-6 pt-10 pb-8 text-center">
+  <div class="inline-flex items-center gap-2 glass rounded-full px-4 py-2 text-[13px] text-slate-300 mb-7">
+    <span class="pulse-dot h-2 w-2 rounded-full bg-green-500"></span> Built on n8n + Claude · White-label ready · No setup to try
+  </div>
+  <h1 class="disp font-extrabold tracking-tight text-4xl sm:text-6xl leading-[1.05]">
+    Your clients' reports,<br><span class="gradtext">written & sent by AI.</span>
+  </h1>
+  <p class="text-slate-400 text-[16px] sm:text-[18px] max-w-2xl mx-auto mt-6 leading-relaxed">
+    PixlForge Pulse is an AI agent that pulls each client's marketing data, writes the analysis, and emails a branded report — automatically, every week. You do zero manual work.
+  </p>
+  <div class="flex flex-wrap items-center justify-center gap-3 mt-9">
+    <a href="index.html" class="btn px-7 py-3.5 rounded-xl font-semibold text-[15px] flex items-center gap-2"><i data-lucide="rocket" class="w-5 h-5"></i> Open the Live Demo</a>
+    <a href="#test" class="btn-g px-6 py-3.5 rounded-xl font-medium text-[15px] flex items-center gap-2"><i data-lucide="mouse-pointer-click" class="w-5 h-5"></i> How to test it</a>
+  </div>
+  <p class="text-[12.5px] text-slate-600 mt-4">No account · no API key · runs on demo data instantly</p>
+
+  <!-- hero shot -->
+  <div class="mt-12 relative">
+    <div class="absolute -inset-4 grad opacity-20 blur-3xl rounded-3xl"></div>
+    <a href="index.html" class="block relative group">
+      <img src="assets/screenshot_01_overview.png" class="shot w-full max-w-5xl mx-auto group-hover:scale-[1.01] transition" alt="PixlForge Pulse dashboard">
+      <span class="absolute inset-0 grid place-items-center">
+        <span class="btn h-16 w-16 rounded-full grid place-items-center opacity-0 group-hover:opacity-100 transition shadow-2xl"><i data-lucide="play" class="w-7 h-7"></i></span>
+      </span>
+    </a>
+  </div>
+
+  <!-- stat strip -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto mt-10">
+    <div class="glass rounded-2xl p-4"><div class="disp font-extrabold text-2xl gradtext">96 hrs</div><div class="text-[12px] text-slate-500 mt-1">saved / month</div></div>
+    <div class="glass rounded-2xl p-4"><div class="disp font-extrabold text-2xl">8 AM</div><div class="text-[12px] text-slate-500 mt-1">auto-sent Mondays</div></div>
+    <div class="glass rounded-2xl p-4"><div class="disp font-extrabold text-2xl">$0.01</div><div class="text-[12px] text-slate-500 mt-1">AI cost / report</div></div>
+    <div class="glass rounded-2xl p-4"><div class="disp font-extrabold text-2xl">100%</div><div class="text-[12px] text-slate-500 mt-1">white-label</div></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="relative z-10 max-w-6xl mx-auto px-6 py-16">
+  <div class="text-center mb-12">
+    <div class="text-[13px] font-semibold tracking-widest text-slate-500 uppercase mb-3">What your clients see</div>
+    <h2 class="disp font-extrabold text-3xl sm:text-4xl">Five screens that close the deal</h2>
+  </div>
+
+  <div class="space-y-6">
+    <!-- F1 -->
+    <div class="glass glass-hover rounded-3xl p-6 sm:p-8 grid md:grid-cols-2 gap-8 items-center reveal">
+      <div>
+        <div class="inline-flex items-center gap-2 text-[12px] font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-2.5 py-1 mb-4"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> COMMAND CENTER</div>
+        <h3 class="disp font-bold text-2xl mb-3">A dashboard that looks like a $50k tool</h3>
+        <p class="text-slate-400 leading-relaxed text-[15px]">KPIs, traffic trends, channel ROAS and a live agent feed — in a premium dark interface, branded to you. The first thing a client sees, and the reason they say yes.</p>
+      </div>
+      <a href="index.html"><img src="assets/screenshot_01_overview.png" class="shot w-full" alt="Command Center"></a>
+    </div>
+    <!-- F2 -->
+    <div class="glass glass-hover rounded-3xl p-6 sm:p-8 grid md:grid-cols-2 gap-8 items-center reveal">
+      <a href="index.html" class="md:order-2"><img src="assets/screenshot_02_report.png" class="shot w-full" alt="AI Report"></a>
+      <div class="md:order-1">
+        <div class="inline-flex items-center gap-2 text-[12px] font-bold text-purple-400 bg-purple-500/10 border border-purple-500/20 rounded-lg px-2.5 py-1 mb-4"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI REPORT</div>
+        <h3 class="disp font-bold text-2xl mb-3">Claude writes the analysis — not you</h3>
+        <p class="text-slate-400 leading-relaxed text-[15px]">A sharp executive summary, KPIs with trends, clean charts and a prioritized action plan. Specific and useful, not generic. One click to download the PDF or email stakeholders.</p>
+      </div>
+    </div>
+    <!-- F3 -->
+    <div class="glass glass-hover rounded-3xl p-6 sm:p-8 grid md:grid-cols-2 gap-8 items-center reveal">
+      <div>
+        <div class="inline-flex items-center gap-2 text-[12px] font-bold text-green-400 bg-green-500/10 border border-green-500/20 rounded-lg px-2.5 py-1 mb-4"><i data-lucide="activity" class="w-3.5 h-3.5"></i> AUTOMATION MONITOR</div>
+        <h3 class="disp font-bold text-2xl mb-3">Watch the AI actually work</h3>
+        <p class="text-slate-400 leading-relaxed text-[15px]">A live execution log + n8n pipeline shows the agent fetching data, reasoning with Claude, rendering and sending — step by step. It makes the automation real and tangible.</p>
+      </div>
+      <a href="index.html"><img src="assets/screenshot_03_monitor.png" class="shot w-full" alt="Automation Monitor"></a>
+    </div>
+    <!-- F4 + F5 small grid -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="glass glass-hover rounded-3xl p-6 sm:p-7 reveal">
+        <div class="inline-flex items-center gap-2 text-[12px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1 mb-4"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i> ONBOARDING</div>
+        <h3 class="disp font-bold text-xl mb-3">Add a client in 3 minutes</h3>
+        <p class="text-slate-400 leading-relaxed text-[14px] mb-5">Business details, target KPIs, one-click data-source connections and an advanced API panel.</p>
+        <a href="index.html"><img src="assets/screenshot_04_onboard.png" class="shot w-full" alt="Onboarding"></a>
+      </div>
+      <div class="glass glass-hover rounded-3xl p-6 sm:p-7 reveal">
+        <div class="inline-flex items-center gap-2 text-[12px] font-bold gradtext bg-white/5 border border-white/10 rounded-lg px-2.5 py-1 mb-4"><i data-lucide="palette" class="w-3.5 h-3.5"></i> WHITE-LABEL</div>
+        <h3 class="disp font-bold text-xl mb-3">Re-brand it live, in seconds</h3>
+        <p class="text-slate-400 leading-relaxed text-[14px] mb-5">Change brand, tagline and colors and the whole portal re-skins instantly. One system, every client branded.</p>
+        <a href="index.html"><img src="assets/screenshot_05_whitelabel.png" class="shot w-full" alt="White-label"></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEST IT YOURSELF -->
+<section id="test" class="relative z-10 max-w-5xl mx-auto px-6 py-16">
+  <div class="glass ring-grad rounded-3xl p-8 sm:p-12">
+    <div class="text-center mb-10">
+      <div class="text-[13px] font-semibold tracking-widest text-slate-500 uppercase mb-3">No account needed</div>
+      <h2 class="disp font-extrabold text-3xl sm:text-4xl">Test it yourself in 60 seconds</h2>
+      <p class="text-slate-400 mt-3">Everything below runs on demo data right now — click through the whole product loop.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-5">
+      <div class="flex gap-4"><div class="h-9 w-9 flex-none rounded-xl grad grid place-items-center font-bold text-white">1</div><div><div class="font-semibold mb-1">Open the demo</div><p class="text-[13.5px] text-slate-400">Click <b>Open the Live Demo</b> — it loads instantly, no setup.</p></div></div>
+      <div class="flex gap-4"><div class="h-9 w-9 flex-none rounded-xl grad grid place-items-center font-bold text-white">2</div><div><div class="font-semibold mb-1">Read the AI report</div><p class="text-[13.5px] text-slate-400">Sidebar → <b>Live AI Report</b>. See the Claude summary, KPIs, charts & action plan.</p></div></div>
+      <div class="flex gap-4"><div class="h-9 w-9 flex-none rounded-xl grad grid place-items-center font-bold text-white">3</div><div><div class="font-semibold mb-1">Run the automation</div><p class="text-[13.5px] text-slate-400"><b>Automation Monitor</b> → press <b>Run Now</b> and watch the pipeline stream live.</p></div></div>
+      <div class="flex gap-4"><div class="h-9 w-9 flex-none rounded-xl grad grid place-items-center font-bold text-white">4</div><div><div class="font-semibold mb-1">Feed it data</div><p class="text-[13.5px] text-slate-400">Top-right <b>Load Webhook</b> → sample JSON is pre-filled → <b>Rebuild Report</b>.</p></div></div>
+      <div class="flex gap-4 sm:col-span-2"><div class="h-9 w-9 flex-none rounded-xl grad grid place-items-center font-bold text-white">5</div><div><div class="font-semibold mb-1">Re-brand it live</div><p class="text-[13.5px] text-slate-400"><b>White-Label</b> → pick a palette or type a brand name → the whole portal changes instantly. That's a "custom build" in seconds.</p></div></div>
+    </div>
+    <div class="text-center mt-10">
+      <a href="index.html" class="btn inline-flex px-8 py-4 rounded-xl font-semibold text-[15px] items-center gap-2"><i data-lucide="rocket" class="w-5 h-5"></i> Launch the Live Demo</a>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT YOU GET -->
+<section id="included" class="relative z-10 max-w-6xl mx-auto px-6 py-16">
+  <div class="text-center mb-12">
+    <div class="text-[13px] font-semibold tracking-widest text-slate-500 uppercase mb-3">A complete system</div>
+    <h2 class="disp font-extrabold text-3xl sm:text-4xl">What's included in a build</h2>
+  </div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="glass glass-hover rounded-2xl p-6"><div class="h-11 w-11 rounded-xl grad grid place-items-center mb-4"><i data-lucide="monitor" class="w-5 h-5 text-white"></i></div><h3 class="font-semibold text-lg mb-2">Branded portal</h3><p class="text-[13.5px] text-slate-400 leading-relaxed">Hosted on your domain — your logo, colors and email sender.</p></div>
+    <div class="glass glass-hover rounded-2xl p-6"><div class="h-11 w-11 rounded-xl grad grid place-items-center mb-4"><i data-lucide="workflow" class="w-5 h-5 text-white"></i></div><h3 class="font-semibold text-lg mb-2">n8n automation</h3><p class="text-[13.5px] text-slate-400 leading-relaxed">Schedule → fetch data → Claude → branded report → email + log. Runs 24/7.</p></div>
+    <div class="glass glass-hover rounded-2xl p-6"><div class="h-11 w-11 rounded-xl grad grid place-items-center mb-4"><i data-lucide="brain-circuit" class="w-5 h-5 text-white"></i></div><h3 class="font-semibold text-lg mb-2">Tuned AI prompts</h3><p class="text-[13.5px] text-slate-400 leading-relaxed">Claude configured to your KPIs and your tone of voice.</p></div>
+    <div class="glass glass-hover rounded-2xl p-6"><div class="h-11 w-11 rounded-xl grad grid place-items-center mb-4"><i data-lucide="plug-zap" class="w-5 h-5 text-white"></i></div><h3 class="font-semibold text-lg mb-2">Your integrations</h3><p class="text-[13.5px] text-slate-400 leading-relaxed">GA4, Google/Meta Ads, Shopify, Klaviyo, Search Console, HubSpot & more.</p></div>
+    <div class="glass glass-hover rounded-2xl p-6"><div class="h-11 w-11 rounded-xl grad grid place-items-center mb-4"><i data-lucide="file-down" class="w-5 h-5 text-white"></i></div><h3 class="font-semibold text-lg mb-2">PDF + email delivery</h3><p class="text-[13.5px] text-slate-400 leading-relaxed">One-click branded PDF export and automated stakeholder emails.</p></div>
+    <div class="glass glass-hover rounded-2xl p-6"><div class="h-11 w-11 rounded-xl grad grid place-items-center mb-4"><i data-lucide="palette" class="w-5 h-5 text-white"></i></div><h3 class="font-semibold text-lg mb-2">White-label setup</h3><p class="text-[13.5px] text-slate-400 leading-relaxed">Per-client branding so one system serves your whole roster.</p></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="relative z-10 max-w-4xl mx-auto px-6 py-16">
+  <div class="glass ring-grad rounded-3xl p-10 sm:p-14 text-center relative overflow-hidden">
+    <div class="absolute -right-16 -top-16 h-56 w-56 rounded-full grad opacity-20 blur-3xl"></div>
+    <h2 class="disp font-extrabold text-3xl sm:text-4xl relative">Stop building reports by hand</h2>
+    <p class="text-slate-400 mt-4 max-w-xl mx-auto relative">Book a free reporting-automation audit. I'll map your current process and show exactly which reports your AI agent can take over first — no obligation.</p>
+    <div class="flex flex-wrap items-center justify-center gap-3 mt-8 relative">
+      <a href="mailto:pixlforge.studio03@gmail.com?subject=PixlForge%20Pulse%20—%20Free%20Reporting%20Audit" class="btn px-7 py-3.5 rounded-xl font-semibold text-[15px] flex items-center gap-2"><i data-lucide="mail" class="w-5 h-5"></i> Book a free audit</a>
+      <a href="index.html" class="btn-g px-6 py-3.5 rounded-xl font-medium text-[15px] flex items-center gap-2"><i data-lucide="play" class="w-5 h-5"></i> Replay the demo</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="relative z-10 max-w-6xl mx-auto px-6 py-10 border-t border-white/[.06] flex flex-wrap items-center gap-3 text-[13px] text-slate-500">
+  <div class="flex items-center gap-2"><div class="h-7 w-7 rounded-lg grad grid place-items-center text-white font-display font-bold text-[12px]">P</div><span>© PixlForge Pulse · AI Client Reporting Portal</span></div>
+  <div class="ml-auto flex items-center gap-5">
+    <a href="mailto:pixlforge.studio03@gmail.com" class="hover:text-slate-300 transition">pixlforge.studio03@gmail.com</a>
+    <a href="https://pixlforgestudio03.netlify.app/" class="hover:text-slate-300 transition">Portfolio</a>
+    <span>Built by Naman Jain</span>
+  </div>
+</footer>
+
+<script>
+  lucide.createIcons();
+  const io = new IntersectionObserver((es)=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.12});
+  document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
