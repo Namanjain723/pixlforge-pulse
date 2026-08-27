@@ -187,6 +187,7 @@ pixlforge-pulse-ai-reporting/
 PixlForge designs production-grade AI automation for marketing, finance and operations teams.
 
 - ðŸ“§ **Email:** [info@pixlforgestudio.in](mailto:info@pixlforgestudio.in)
+- 📬 **Direct:** [namancric18@gmail.com](mailto:namancric18@gmail.com)
 - ðŸŒ **Portfolio:** [pixlforgestudio.in](https://pixlforgestudio.in/)
 
 > ðŸ’¬ Want this for your agency? **Message me for a free reporting-automation audit** â€” I'll map your current
