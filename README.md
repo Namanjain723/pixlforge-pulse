@@ -45,8 +45,8 @@ interactive report that rebuilds itself from the agent's webhook output.
 |---|---|
 | 🧠 | **AI executive summaries** — Claude reads the week's numbers and writes a sharp, specific summary + 3 insights + an action plan. |
 | 📊 | **Stunning visuals** — Chart.js traffic trends, channel ROAS and source breakdowns, all themed to the brand. |
-| ðŸ¤ | **Client onboarding portal** — business details, target KPIs, OAuth data-source connect and an API-config panel provision a new client's agent in ~3 minutes. |
-| 🛰ï¸ | **Live automation monitor** — a real-time terminal + n8n pipeline visualization shows the agent fetching, reasoning and sending. Makes the AI *tangible* to buyers. |
+| 🤝 | **Client onboarding portal** — business details, target KPIs, OAuth data-source connect and an API-config panel provision a new client's agent in ~3 minutes. |
+| 🛰️ | **Live automation monitor** — a real-time terminal + n8n pipeline visualization shows the agent fetching, reasoning and sending. Makes the AI *tangible* to buyers. |
 | 🎨 | **White-label in seconds** — change brand name, tagline, support email and accent palette **live**; the entire portal re-skins instantly. Deliver a "custom" build in minutes. |
 | 🔌 | **Webhook-driven** — paste your n8n workflow's JSON response and the whole report rebuilds. One `CONFIG.webhookMap` object maps any payload shape onto the UI. |
 | 📄 | **PDF + email delivery** — one-click branded PDF export and an "Email to Stakeholders" flow. |
@@ -75,10 +75,10 @@ interactive report that rebuilds itself from the agent's webhook output.
 
 ---
 
-## ðŸ—ï¸ How it works
+## 🏗️ How it works
 
 ```
-                ┌──────────────────────────  n8n workflow  ──────────────────────────â”
+                ┌──────────────────────────  n8n workflow  ──────────────────────────┐
   Mon 8:00 AM ─▶│ Schedule ─▶ Fetch GA4 + Ads + Shopify ─▶ Aggregate KPIs ─▶ Claude   │
    (or webhook) │            (HTTP nodes)                  (code node)      analysis  │
                 │                                                              │       │
@@ -86,7 +86,7 @@ interactive report that rebuilds itself from the agent's webhook output.
                 │   Log to Google Sheets        │  (JSON)                             │
                 └───────────────────────────────┼─────────────────────────────────────┘
                                                  ▼
-                                   ┌─────────────────────────────â”
+                                   ┌─────────────────────────────┐
                                    │   PixlForge Pulse portal    │  ◀── this repo
                                    │  (renders the JSON payload) │
                                    └─────────────────────────────┘
@@ -122,7 +122,7 @@ python -m http.server 8080     # then visit http://localhost:8080
 
 ---
 
-## ⚙ï¸ Configuration — everything lives at the top of `index.html`
+## ⚙️ Configuration — everything lives at the top of `index.html`
 
 ```js
 const CONFIG = {
@@ -172,7 +172,7 @@ pixlforge-pulse-ai-reporting/
 
 ---
 
-## ðŸ† Why this is best-in-class
+## 🏆 Why this is best-in-class
 
 - ✅ **Runs with zero setup** — one HTML file, full demo data, no API key needed to explore.
 - ✅ **Real integration, not a mockup** — ships with an importable n8n workflow and a documented JSON contract.
@@ -188,7 +188,7 @@ PixlForge designs production-grade AI automation for marketing, finance and oper
 
 - 📧 **Email:** [info@pixlforgestudio.in](mailto:info@pixlforgestudio.in)
 - 📬 **Direct:** [namancric18@gmail.com](mailto:namancric18@gmail.com)
-- ðŸŒ **Portfolio:** [pixlforgestudio.in](https://pixlforgestudio.in/)
+- 🌐 **Portfolio:** [pixlforgestudio.in](https://pixlforgestudio.in/)
 
 > 💬 Want this for your agency? **Message me for a free reporting-automation audit** — I'll map your current
 > process and show exactly which reports your AI agent can take over first.
