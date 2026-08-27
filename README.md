@@ -187,7 +187,7 @@ pixlforge-pulse-ai-reporting/
 PixlForge designs production-grade AI automation for marketing, finance and operations teams.
 
 - ðŸ“§ **Email:** [info@pixlforgestudio.in](mailto:info@pixlforgestudio.in)
-- ðŸŒ **Portfolio:** [pixlforgestudio03.netlify.app](https://pixlforgestudio03.netlify.app/)
+- ðŸŒ **Portfolio:** [pixlforgestudio.in](https://pixlforgestudio.in/)
 
 > ðŸ’¬ Want this for your agency? **Message me for a free reporting-automation audit** â€” I'll map your current
 > process and show exactly which reports your AI agent can take over first.

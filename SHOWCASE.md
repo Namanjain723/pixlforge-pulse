@@ -9,7 +9,7 @@ You stop building reports by hand. Your clients get a premium dashboard that loo
 <p align="center">
   <a href="index.html"><b>▶ Open the Live Demo</b></a> &nbsp;·&nbsp;
   <a href="#-test-it-yourself-in-60-seconds"><b>Test it yourself</b></a> &nbsp;·&nbsp;
-  <a href="mailto:pixlforge.studio03@gmail.com"><b>Book a free audit</b></a>
+  <a href="mailto:info@pixlforgestudio.in"><b>Book a free audit</b></a>
 </p>
 
 ---
@@ -103,7 +103,7 @@ You don't need an account, an API key, or any setup. Everything below runs on de
 
 **Book a free reporting-automation audit.** I'll map your current process and show exactly which reports your AI agent can take over first — no obligation.
 
-- 📧 **Email:** [pixlforge.studio03@gmail.com](mailto:pixlforge.studio03@gmail.com)
-- 🌐 **Portfolio:** [pixlforgestudio03.netlify.app](https://pixlforgestudio03.netlify.app/)
+- 📧 **Email:** [info@pixlforgestudio.in](mailto:info@pixlforgestudio.in)
+- 🌐 **Portfolio:** [pixlforgestudio.in](https://pixlforgestudio.in/)
 
 <p align="center"><sub>⚡ PixlForge Pulse · Built by Naman Jain · Powered by Claude AI + n8n</sub></p>
