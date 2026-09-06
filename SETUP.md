@@ -1,4 +1,4 @@
-# PixlForge Pulse — Setup & Deployment
+# PixlForge Pulse - Setup & Deployment
 
 This guide covers (1) running the portal locally, (2) wiring it to n8n + Claude, and (3) deploying it for a client.
 
@@ -6,7 +6,7 @@ This guide covers (1) running the portal locally, (2) wiring it to n8n + Claude,
 
 ## 1. Run the portal
 
-The portal is a single self-contained `index.html` — no build step, no dependencies.
+The portal is a single self-contained `index.html` - no build step, no dependencies.
 
 ```bash
 # easiest
@@ -29,10 +29,10 @@ the automation monitor (click **Run Now**) and the white-label studio.
    - n8n → *Workflows* → *Import from File* → `n8n-workflow/pixlforge-pulse-weekly-report.json`.
 
 2. **Add credentials** (in n8n → *Credentials*)
-   - Google (GA4 + Google Ads + Sheets) — OAuth2.
-   - Gmail — for sending the branded report.
-   - Slack (optional) — for the error-alert lane.
-   - Anthropic — set `ANTHROPIC_API_KEY` as an environment variable (the Claude node reads `{{ $env.ANTHROPIC_API_KEY }}`).
+   - Google (GA4 + Google Ads + Sheets) - OAuth2.
+   - Gmail - for sending the branded report.
+   - Slack (optional) - for the error-alert lane.
+   - Anthropic - set `ANTHROPIC_API_KEY` as an environment variable (the Claude node reads `{{ $env.ANTHROPIC_API_KEY }}`).
 
 3. **Activate** the workflow. It runs every Monday 8 AM, and also exposes an on-demand
    webhook at `/webhook/pulse-report`.
@@ -79,10 +79,10 @@ copy the exported theme. Ship the client their own branded URL.
 
 ## 5. Deploy (static hosting)
 
-The portal is static — host it anywhere:
+The portal is static - host it anywhere:
 
 ```bash
-# Netlify (drag-and-drop the folder at app.netlify.com/drop) — or:
+# Netlify (drag-and-drop the folder at app.netlify.com/drop) - or:
 netlify deploy --prod --dir .
 
 # Vercel
@@ -101,8 +101,8 @@ n8n runs separately (n8n Cloud, Railway, Render, Docker, or your own VPS).
 | Symptom | Fix |
 |---|---|
 | Charts blank | Open via `http://localhost` (not `file://`) so the Chart.js CDN loads, or check your network. |
-| Icons missing | Lucide loads from CDN — confirm internet access; `lucide.createIcons()` runs on render. |
-| "Invalid JSON" in Load Webhook | Your payload isn't valid JSON — validate it; the modal shows the parse error. |
+| Icons missing | Lucide loads from CDN - confirm internet access; `lucide.createIcons()` runs on render. |
+| "Invalid JSON" in Load Webhook | Your payload isn't valid JSON - validate it; the modal shows the parse error. |
 | PDF looks dark | Use the print dialog's "Background graphics" off; the print stylesheet already switches to a light theme. |
 
 ---

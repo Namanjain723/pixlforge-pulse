@@ -1,11 +1,11 @@
-<!-- PixlForge Pulse — README -->
+<!-- PixlForge Pulse - README -->
 
 <p align="center">
   <img src="assets/github_banner.png" alt="PixlForge Pulse" width="100%">
 </p>
 
 <h1 align="center">PixlForge Pulse</h1>
-<p align="center"><b>An autonomous AI reporting agent that turns raw marketing data into branded, client-ready reports — written, visualized and delivered 24/7.</b><br>
+<p align="center"><b>An autonomous AI reporting agent that turns raw marketing data into branded, client-ready reports - written, visualized and delivered 24/7.</b><br>
 Pulls GA4 · Google Ads · Shopify → <b>Claude</b> writes the analysis → branded report emailed every Monday.</p>
 
 <p align="center">
@@ -22,15 +22,15 @@ Pulls GA4 · Google Ads · Shopify → <b>Claude</b> writes the analysis → bra
 
 ## 📌 Overview
 
-Marketing agencies and freelancers lose **hours every week** building the same client reports by hand —
+Marketing agencies and freelancers lose **hours every week** building the same client reports by hand -
 exporting GA4, screenshotting ad dashboards, writing the "what it means" summary, formatting a deck, sending the email.
 
 **PixlForge Pulse** is the client-facing half of an AI reporting system. A self-hosted **n8n** workflow pulls the
 data and orchestrates the integrations; [Anthropic **Claude**](https://www.anthropic.com) writes the executive
-summary, insights and action plan; and this **premium portal** is what the client actually sees — a branded,
+summary, insights and action plan; and this **premium portal** is what the client actually sees - a branded,
 interactive report that rebuilds itself from the agent's webhook output.
 
-> 💡 **The business case:** `4 hrs/report × 6 clients × 4 weeks ≈ 96 hours/month` of reporting work — gone.
+> 💡 **The business case:** `4 hrs/report × 6 clients × 4 weeks ≈ 96 hours/month` of reporting work - gone.
 > The agent runs every Monday at 8 AM and the client gets a better report than you used to build by hand.
 
 <p align="center">
@@ -43,33 +43,33 @@ interactive report that rebuilds itself from the agent's webhook output.
 
 | | Feature |
 |---|---|
-| 🧠 | **AI executive summaries** — Claude reads the week's numbers and writes a sharp, specific summary + 3 insights + an action plan. |
-| 📊 | **Stunning visuals** — Chart.js traffic trends, channel ROAS and source breakdowns, all themed to the brand. |
-| 🤝 | **Client onboarding portal** — business details, target KPIs, OAuth data-source connect and an API-config panel provision a new client's agent in ~3 minutes. |
-| 🛰️ | **Live automation monitor** — a real-time terminal + n8n pipeline visualization shows the agent fetching, reasoning and sending. Makes the AI *tangible* to buyers. |
-| 🎨 | **White-label in seconds** — change brand name, tagline, support email and accent palette **live**; the entire portal re-skins instantly. Deliver a "custom" build in minutes. |
-| 🔌 | **Webhook-driven** — paste your n8n workflow's JSON response and the whole report rebuilds. One `CONFIG.webhookMap` object maps any payload shape onto the UI. |
-| 📄 | **PDF + email delivery** — one-click branded PDF export and an "Email to Stakeholders" flow. |
-| 📱 | **Fully responsive** — desktop, tablet and mobile layouts with a collapsing sidebar. |
+| 🧠 | **AI executive summaries** - Claude reads the week's numbers and writes a sharp, specific summary + 3 insights + an action plan. |
+| 📊 | **Stunning visuals** - Chart.js traffic trends, channel ROAS and source breakdowns, all themed to the brand. |
+| 🤝 | **Client onboarding portal** - business details, target KPIs, OAuth data-source connect and an API-config panel provision a new client's agent in ~3 minutes. |
+| 🛰️ | **Live automation monitor** - a real-time terminal + n8n pipeline visualization shows the agent fetching, reasoning and sending. Makes the AI *tangible* to buyers. |
+| 🎨 | **White-label in seconds** - change brand name, tagline, support email and accent palette **live**; the entire portal re-skins instantly. Deliver a "custom" build in minutes. |
+| 🔌 | **Webhook-driven** - paste your n8n workflow's JSON response and the whole report rebuilds. One `CONFIG.webhookMap` object maps any payload shape onto the UI. |
+| 📄 | **PDF + email delivery** - one-click branded PDF export and an "Email to Stakeholders" flow. |
+| 📱 | **Fully responsive** - desktop, tablet and mobile layouts with a collapsing sidebar. |
 
 ---
 
 ## 📸 Screenshots
 
-> Live captures from the running portal — not mockups.
+> Live captures from the running portal - not mockups.
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/screenshot_01_overview.png"><br><sub><b>Command Center</b> — KPIs, traffic, ROAS & live agent feed</sub></td>
-    <td width="50%"><img src="assets/screenshot_02_report.png"><br><sub><b>Live AI Report</b> — Claude-written summary, charts & action plan</sub></td>
+    <td width="50%"><img src="assets/screenshot_01_overview.png"><br><sub><b>Command Center</b> - KPIs, traffic, ROAS & live agent feed</sub></td>
+    <td width="50%"><img src="assets/screenshot_02_report.png"><br><sub><b>Live AI Report</b> - Claude-written summary, charts & action plan</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="assets/screenshot_03_monitor.png"><br><sub><b>Automation Monitor</b> — n8n pipeline + streaming execution log</sub></td>
-    <td width="50%"><img src="assets/screenshot_04_onboard.png"><br><sub><b>Client Onboarding</b> — KPIs, data sources & API config</sub></td>
+    <td width="50%"><img src="assets/screenshot_03_monitor.png"><br><sub><b>Automation Monitor</b> - n8n pipeline + streaming execution log</sub></td>
+    <td width="50%"><img src="assets/screenshot_04_onboard.png"><br><sub><b>Client Onboarding</b> - KPIs, data sources & API config</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="assets/screenshot_05_whitelabel.png"><br><sub><b>White-Label Studio</b> — re-brand the whole portal live</sub></td>
-    <td width="50%"><img src="assets/screenshot_06_mobile.png"><br><sub><b>Mobile</b> — fully responsive layout</sub></td>
+    <td width="50%"><img src="assets/screenshot_05_whitelabel.png"><br><sub><b>White-Label Studio</b> - re-brand the whole portal live</sub></td>
+    <td width="50%"><img src="assets/screenshot_06_mobile.png"><br><sub><b>Mobile</b> - fully responsive layout</sub></td>
   </tr>
 </table>
 
@@ -92,20 +92,20 @@ interactive report that rebuilds itself from the agent's webhook output.
                                    └─────────────────────────────┘
 ```
 
-The contract between the two halves is one JSON object — see
+The contract between the two halves is one JSON object - see
 [`sample-data/webhook_payload.example.json`](sample-data/webhook_payload.example.json).
 
 ---
 
 ## 🚀 Quick start
 
-**The portal is a single self-contained file — no build step.**
+**The portal is a single self-contained file - no build step.**
 
 ```bash
-# Option A — just open it
+# Option A - just open it
 double-click index.html        # opens in any modern browser
 
-# Option B — serve locally (recommended)
+# Option B - serve locally (recommended)
 python -m http.server 8080     # then visit http://localhost:8080
 ```
 
@@ -118,11 +118,11 @@ python -m http.server 8080     # then visit http://localhost:8080
 **Wire it to your own n8n:**
 1. Import [`n8n-workflow/pixlforge-pulse-weekly-report.json`](n8n-workflow/pixlforge-pulse-weekly-report.json) into n8n.
 2. Add your Google + Anthropic + Gmail credentials.
-3. Point the portal at your webhook (or paste the response) — done.
+3. Point the portal at your webhook (or paste the response) - done.
 
 ---
 
-## ⚙️ Configuration — everything lives at the top of `index.html`
+## ⚙️ Configuration - everything lives at the top of `index.html`
 
 ```js
 const CONFIG = {
@@ -174,11 +174,11 @@ pixlforge-pulse-ai-reporting/
 
 ## 🏆 Why this is best-in-class
 
-- ✅ **Runs with zero setup** — one HTML file, full demo data, no API key needed to explore.
-- ✅ **Real integration, not a mockup** — ships with an importable n8n workflow and a documented JSON contract.
-- ✅ **White-label is a feature, not a promise** — re-brand the whole portal live, in front of the buyer.
-- ✅ **AI where it matters** — Claude does the reasoning; n8n does the plumbing; the portal does the polish.
-- ✅ **Complete deliverable** — portal, workflow, sample data, gig assets and docs.
+- ✅ **Runs with zero setup** - one HTML file, full demo data, no API key needed to explore.
+- ✅ **Real integration, not a mockup** - ships with an importable n8n workflow and a documented JSON contract.
+- ✅ **White-label is a feature, not a promise** - re-brand the whole portal live, in front of the buyer.
+- ✅ **AI where it matters** - Claude does the reasoning; n8n does the plumbing; the portal does the polish.
+- ✅ **Complete deliverable** - portal, workflow, sample data, gig assets and docs.
 
 ---
 
@@ -190,14 +190,14 @@ PixlForge designs production-grade AI automation for marketing, finance and oper
 - 📬 **Direct:** [namancric18@gmail.com](mailto:namancric18@gmail.com)
 - 🌐 **Portfolio:** [pixlforgestudio.in](https://pixlforgestudio.in/)
 
-> 💬 Want this for your agency? **Message me for a free reporting-automation audit** — I'll map your current
+> 💬 Want this for your agency? **Message me for a free reporting-automation audit** - I'll map your current
 > process and show exactly which reports your AI agent can take over first.
 
 ---
 
 ## 📜 License
 
-See **[LICENSE](LICENSE)**. This is a portfolio / demo project — free to view and evaluate, not for
+See **[LICENSE](LICENSE)**. This is a portfolio / demo project - free to view and evaluate, not for
 redistribution or resale. Commercial deployment is available as a service engagement.
 
 ---

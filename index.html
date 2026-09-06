@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PixlForge Pulse — AI Client Reporting Portal</title>
-<meta name="description" content="PixlForge Pulse — an autonomous AI agent that turns raw marketing data into branded, client-ready reports. Built on n8n + Claude." />
+<title>PixlForge Pulse - AI Client Reporting Portal</title>
+<meta name="description" content="PixlForge Pulse - an autonomous AI agent that turns raw marketing data into branded, client-ready reports. Built on n8n + Claude." />
 
 <!-- ============================ CDN LIBRARIES ============================ -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
 
 <script>
-  // Tailwind theme — cyber-agency dark palette
+  // Tailwind theme - cyber-agency dark palette
   tailwind.config = {
     darkMode: "class",
     theme: {
@@ -314,7 +314,7 @@
         <!-- Data sources -->
         <div class="glass rounded-2xl p-6">
           <div class="flex items-center gap-2.5 mb-2"><div class="h-8 w-8 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="plug-zap" class="w-4 h-4 accent"></i></div><h3 class="font-display font-bold text-[16px]">Connect Data Sources</h3></div>
-          <p class="text-[12.5px] text-slate-500 mb-4">Securely link the platforms your agent pulls data from (OAuth — demo).</p>
+          <p class="text-[12.5px] text-slate-500 mb-4">Securely link the platforms your agent pulls data from (OAuth - demo).</p>
           <div id="sources-grid" class="grid sm:grid-cols-2 gap-3"></div>
         </div>
 
@@ -428,7 +428,7 @@
       <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
         <div>
           <h3 class="font-display font-bold text-[16px]">n8n Workflow Pipeline</h3>
-          <p class="text-[12.5px] text-slate-500">PixlForge Pulse — Weekly AI Client Report</p>
+          <p class="text-[12.5px] text-slate-500">PixlForge Pulse - Weekly AI Client Report</p>
         </div>
         <button onclick="runPipeline()" id="run-btn" class="btn-primary h-10 px-4 rounded-xl flex items-center gap-2 text-[13px] font-semibold"><i data-lucide="play" class="w-4 h-4"></i> Run Now</button>
       </div>
@@ -440,7 +440,7 @@
       <div class="xl:col-span-2 glass rounded-2xl overflow-hidden">
         <div class="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/[.02]">
           <span class="h-3 w-3 rounded-full bg-red-400/80"></span><span class="h-3 w-3 rounded-full bg-yellow-400/80"></span><span class="h-3 w-3 rounded-full bg-green-400/80"></span>
-          <span class="ml-2 text-[12px] text-slate-400 font-mono">pulse-agent — execution log</span>
+          <span class="ml-2 text-[12px] text-slate-400 font-mono">pulse-agent - execution log</span>
           <span class="ml-auto text-[11px] flex items-center gap-1.5 text-green-400"><span class="pulse-dot h-2 w-2 rounded-full bg-green-500"></span>streaming</span>
         </div>
         <div id="terminal" class="term text-[12.5px] leading-relaxed p-4 h-[360px] overflow-y-auto bg-[#06090F]"></div>
@@ -467,7 +467,7 @@
       <div class="xl:col-span-1 space-y-5">
         <div class="glass rounded-2xl p-6">
           <div class="flex items-center gap-2.5 mb-1"><div class="h-8 w-8 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="palette" class="w-4 h-4 accent"></i></div><h3 class="font-display font-bold text-[16px]">Brand it in seconds</h3></div>
-          <p class="text-[12.5px] text-slate-500 mb-5">Re-skin the entire portal for any client — live. This is how you deliver a custom build in minutes.</p>
+          <p class="text-[12.5px] text-slate-500 mb-5">Re-skin the entire portal for any client - live. This is how you deliver a custom build in minutes.</p>
 
           <label class="lbl">Brand name</label>
           <input id="wl-name" class="inp mb-4" value="PixlForge" oninput="applyBrand()">
@@ -538,7 +538,7 @@
   <div class="glass ring-grad rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col">
     <div class="flex items-center gap-3 p-5 border-b border-white/10">
       <div class="h-9 w-9 rounded-lg bg-accent/10 grid place-items-center"><i data-lucide="webhook" class="w-4 h-4 accent"></i></div>
-      <div><h3 class="font-display font-bold text-[16px]">Load n8n Webhook Payload</h3><p class="text-[12px] text-slate-500">Paste the JSON your workflow returns — the report rebuilds instantly.</p></div>
+      <div><h3 class="font-display font-bold text-[16px]">Load n8n Webhook Payload</h3><p class="text-[12px] text-slate-500">Paste the JSON your workflow returns - the report rebuilds instantly.</p></div>
       <button onclick="closeWebhook()" class="ml-auto h-9 w-9 grid place-items-center rounded-lg btn-ghost"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <div class="p-5 overflow-y-auto">
@@ -562,8 +562,8 @@
     </div>
     <div class="p-5 space-y-4">
       <div><label class="lbl">Recipients</label><input id="em-to" class="inp" value="founder@northwind.com, cmo@northwind.com"></div>
-      <div><label class="lbl">Subject</label><input id="em-sub" class="inp" value="Your Weekly Performance Report — Northwind Apparel"></div>
-      <div><label class="lbl">Message</label><textarea id="em-msg" class="inp h-24 resize-none">Hi team — your AI-generated performance report for this week is attached. Highlights: ROAS up to 4.2x and organic traffic +22%. Full action plan inside.</textarea></div>
+      <div><label class="lbl">Subject</label><input id="em-sub" class="inp" value="Your Weekly Performance Report - Northwind Apparel"></div>
+      <div><label class="lbl">Message</label><textarea id="em-msg" class="inp h-24 resize-none">Hi team - your AI-generated performance report for this week is attached. Highlights: ROAS up to 4.2x and organic traffic +22%. Full action plan inside.</textarea></div>
     </div>
     <div class="flex items-center gap-3 p-5 border-t border-white/10">
       <span class="text-[12px] text-slate-500 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-green-400"></i> Sent via your n8n + Gmail node</span>
@@ -593,7 +593,7 @@
 <!-- ======================================================================= -->
 <script>
 /* ==========================================================================
-   PIXLFORGE PULSE — CONFIGURATION
+   PIXLFORGE PULSE - CONFIGURATION
    --------------------------------------------------------------------------
    ▸ Everything you need to white-label & wire to YOUR n8n workflow is here.
    ▸ Edit CONFIG.brand for branding. Edit CONFIG.webhookMap to map your n8n
@@ -650,7 +650,7 @@ const SAMPLE_PAYLOAD = {
   report: {
     period: "Week of Jun 2 – Jun 8, 2026 · generated by AI agent",
     executive_summary:
-      "Strong week, Northwind. Revenue climbed 14% to $186,400 while ad spend actually fell 8% — your blended ROAS rose to 4.2x, the best in two months. Organic traffic (+22%) is now your most efficient channel and is quietly carrying acquisition. The one watch-item: Meta CPA crept up 11% as creative fatigued. Net: you're growing profitably; the fastest win this week is shifting budget from tired Meta creative into the content engine that's already working.",
+      "Strong week, Northwind. Revenue climbed 14% to $186,400 while ad spend actually fell 8% - your blended ROAS rose to 4.2x, the best in two months. Organic traffic (+22%) is now your most efficient channel and is quietly carrying acquisition. The one watch-item: Meta CPA crept up 11% as creative fatigued. Net: you're growing profitably; the fastest win this week is shifting budget from tired Meta creative into the content engine that's already working.",
     kpis: [
       { label:"Revenue",        value:"$186,400", delta:"+14.0%", positive:true  },
       { label:"ROAS",           value:"4.2x",     delta:"+0.5x",  positive:true  },
@@ -703,7 +703,7 @@ const PIPELINE_NODES = [
   { ic:"send",         label:"Email + Log",       sub:"Gmail · Sheets" },
 ];
 const LOG_SCRIPT = [
-  { s:"info", t:"Schedule trigger fired — weekly run for Northwind Apparel" },
+  { s:"info", t:"Schedule trigger fired - weekly run for Northwind Apparel" },
   { s:"run",  t:"Connecting to Google Analytics 4 …" },
   { s:"ok",   t:"GA4 ✓  48,200 sessions · 3.8% conversion pulled" },
   { s:"run",  t:"Connecting to Google Ads API …" },
@@ -766,8 +766,8 @@ function applyBrand(){
   $$("[data-brand-product]").forEach(e=>e.textContent=prod);
   $$("[data-brand-tagline]").forEach(e=>e.textContent=tag);
   $$("[data-support-email]").forEach(e=>e.textContent=mail);
-  $$("[data-support-link]").forEach(e=>e.href="mailto:"+mail+"?subject="+encodeURIComponent("Support — "+name+" "+prod));
-  document.title = name+" "+prod+" — AI Client Reporting Portal";
+  $$("[data-support-link]").forEach(e=>e.href="mailto:"+mail+"?subject="+encodeURIComponent("Support - "+name+" "+prod));
+  document.title = name+" "+prod+" - AI Client Reporting Portal";
 }
 function setColors(a1,a2){
   const r=document.documentElement.style;
@@ -849,7 +849,7 @@ function buildSources(){
 function toggleApi(){ $("#api-body").classList.toggle("hidden"); $("#api-caret").style.transform = $("#api-body").classList.contains("hidden")?"rotate(0)":"rotate(180deg)"; }
 function submitOnboard(){
   const name=$("#f-biz").value||"New client";
-  toast("✓ "+name+"'s AI agent provisioned — first report Monday");
+  toast("✓ "+name+"'s AI agent provisioned - first report Monday");
   setTimeout(()=>{ DATA.client.name=name; $("#rep-client").textContent=name; go("monitor"); }, 700);
 }
 
@@ -1030,7 +1030,7 @@ function hydrateFromTextarea(){
     DATA=parsed; renderReport();
     if($("#view-report").classList.contains("active")) buildReportCharts();
     closeWebhook(); go("report"); toast("✓ Report rebuilt from webhook payload");
-  }catch(e){ const err=$("#webhook-err"); err.textContent="Invalid JSON — "+e.message; err.classList.remove("hidden"); }
+  }catch(e){ const err=$("#webhook-err"); err.textContent="Invalid JSON - "+e.message; err.classList.remove("hidden"); }
 }
 function emailModal(open){ open?showModal("#email-modal"):hideModal("#email-modal"); }
 function sendEmail(){ emailModal(false); toast("✓ Report emailed to stakeholders"); }

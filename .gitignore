@@ -25,7 +25,7 @@ node_modules/
 *.tmp
 ~$*
 
-# ===== INTERNAL — kept in the private backup repo only, NEVER in public =====
+# ===== INTERNAL - kept in the private backup repo only, NEVER in public =====
 # Internal scoping doc (reveals mock vs. real), gig copy & pricing, build
 # tooling, and image-generation scratch files. Force-added only to the
 # private backup repo.
